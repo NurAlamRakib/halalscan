@@ -1,0 +1,15 @@
+# Local scratch / test artifacts
+.tmp/
+node_modules/
+__pycache__/
+*.pyc
+playwright-report/
+test-results/
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json

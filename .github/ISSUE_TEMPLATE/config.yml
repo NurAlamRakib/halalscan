@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Open HalalScan
+    url: https://nuralamrakib.github.io/halalscan/
+    about: Scan a product or paste an ingredient label.
+  - name: Ingredient guide
+    url: https://nuralamrakib.github.io/halalscan/#guide
+    about: Check the rulebook and its sources before opening a correction.

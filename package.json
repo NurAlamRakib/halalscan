@@ -1,0 +1,15 @@
+{
+  "name": "halalscan",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HalalScan — a private, transparent, installable halal food scanner PWA.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/analyzer.test.js tests/off.test.js",
+    "serve": "python -m http.server 8080",
+    "check": "node --check js/rules.js && node --check js/analyzer.js && node --check js/off.js && node --check js/app.js && node --check sw.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

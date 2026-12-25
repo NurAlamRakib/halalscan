@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HalalScan social cover</title>
+<style>
+  @font-face { font-family: 'Manrope'; font-weight: 400 800; src: url('../assets/fonts/manrope-latin.woff2') format('woff2'); }
+  @font-face { font-family: 'Fraunces'; font-weight: 500 800; font-style: normal; src: url('../assets/fonts/fraunces-normal-latin.woff2') format('woff2'); }
+  @font-face { font-family: 'Fraunces'; font-weight: 500 800; font-style: italic; src: url('../assets/fonts/fraunces-italic-latin.woff2') format('woff2'); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    font-family: 'Manrope', sans-serif; color: #15231f; position: relative;
+    background:
+      radial-gradient(650px 460px at 96% -8%, rgba(197, 144, 53, 0.24), transparent 62%),
+      radial-gradient(620px 460px at -5% 115%, rgba(14, 122, 98, 0.16), transparent 60%),
+      #f7f3ea;
+  }
+  .pattern { position: absolute; right: -8px; top: 0; width: 600px; height: 630px; opacity: 0.085; color: #073c32; }
+  .frame { position: relative; z-index: 2; width: 100%; height: 100%; padding: 56px 64px 50px; display: flex; gap: 40px; }
+  .left { width: 690px; flex: 0 0 auto; display: flex; flex-direction: column; }
+  .brand { display: flex; align-items: center; gap: 13px; }
+  .brand img { width: 54px; height: 54px; border-radius: 16px; box-shadow: 0 12px 24px -14px rgba(7,60,50,.55); }
+  .brand-name { font-size: 31px; font-weight: 800; letter-spacing: -0.04em; }
+  .brand-name span { font-family: 'Fraunces', serif; font-style: italic; font-weight: 650; color: #0b6350; }
+  .eyebrow { margin-top: 46px; display: inline-flex; align-items: center; gap: 9px; align-self: flex-start; padding: 8px 15px 8px 12px; border-radius: 999px; border: 1px solid rgba(197,144,53,.4); background: rgba(255,253,248,.78); color: #9b6a16; font-size: 12.5px; font-weight: 800; letter-spacing: .13em; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #0e7a62; box-shadow: 0 0 0 4px rgba(14,122,98,.15); }
+  h1 { margin: 24px 0 0; font-family: 'Fraunces', serif; font-weight: 600; font-size: 72px; line-height: .99; letter-spacing: -0.042em; color: #15231f; }
+  h1 em { display: block; color: #0b6350; font-weight: 570; font-style: italic; letter-spacing: -0.035em; }
+  .lead { margin: 21px 0 0; width: 590px; font-size: 20px; line-height: 1.52; font-weight: 500; color: #4f5f59; }
+  .bottom { margin-top: auto; display: flex; align-items: center; gap: 14px; }
+  .url { display: inline-flex; align-items: center; gap: 9px; padding: 11px 18px; background: #0a4e40; color: #fff8ea; border-radius: 14px; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; box-shadow: 0 14px 28px -16px rgba(7,60,50,.7); }
+  .url svg { width: 17px; height: 17px; }
+  .free { font-size: 14px; font-weight: 700; color: #6e7d77; line-height: 1.4; }
+  .free strong { color: #15231f; font-weight: 800; }
+  .right { flex: 1; position: relative; display: flex; align-items: center; }
+  .phone { position: relative; z-index: 1; width: 376px; margin-left: auto; margin-top: 52px; background: #fffdf8; border: 1px solid rgba(216,208,191,.85); border-radius: 34px; padding: 18px; box-shadow: 0 40px 80px -36px rgba(7,52,43,.55), 0 6px 18px rgba(18,40,33,.08); transform: rotate(-2deg); }
+  .scan { position: relative; height: 246px; border-radius: 22px; overflow: hidden; background: radial-gradient(110% 120% at 15% 5%, rgba(240,195,107,.25), transparent 45%), linear-gradient(140deg, #0b5647, #073b32 58%, #052a24); display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff8ea; }
+  .corner { position: absolute; width: 25px; height: 25px; border: 3px solid #efc36b; }
+  .c1 { top: 17px; left: 17px; border-right: 0; border-bottom: 0; border-top-left-radius: 10px; }
+  .c2 { top: 17px; right: 17px; border-left: 0; border-bottom: 0; border-top-right-radius: 10px; }
+  .c3 { bottom: 17px; left: 17px; border-right: 0; border-top: 0; border-bottom-left-radius: 10px; }
+  .c4 { bottom: 17px; right: 17px; border-left: 0; border-top: 0; border-bottom-right-radius: 10px; }
+  .barcode { padding: 10px 14px; border-radius: 13px; background: rgba(255,250,238,.1); border: 1px solid rgba(255,246,228,.2); position: relative; overflow: hidden; }
+  .bars { width: 132px; height: 48px; background: repeating-linear-gradient(90deg, #fff4de 0 3px, transparent 3px 6px, #fff4de 6px 10px, transparent 10px 13px, #fff4de 13px 17px, transparent 17px 21px, #fff4de 21px 22px, transparent 22px 27px, #fff4de 27px 32px, transparent 32px 35px, #fff4de 35px 37px, transparent 37px 42px, #fff4de 42px 47px, transparent 47px 50px, #fff4de 50px 52px, transparent 52px 57px, #fff4de 57px 62px, transparent 62px 65px, #fff4de 65px 68px, transparent 68px 73px, #fff4de 73px 78px, transparent 78px 81px, #fff4de 81px 83px, transparent 83px 88px, #fff4de 88px 92px, transparent 92px 95px, #fff4de 95px 100px, transparent 100px 103px, #fff4de 103px 106px, transparent 106px 110px, #fff4de 110px 115px, transparent 115px 118px, #fff4de 118px 121px, transparent 121px 126px, #fff4de 126px 132px); }
+  .beam { position: absolute; left: 8px; right: 8px; top: 50%; height: 2px; background: linear-gradient(90deg, transparent, #efc36b, transparent); box-shadow: 0 0 14px rgba(239,195,107,.9); }
+  .scan-title { margin-top: 14px; font-family: 'Fraunces', serif; font-weight: 550; font-size: 20px; }
+  .scan-sub { margin-top: 3px; font-size: 12.5px; font-weight: 600; color: rgba(255,248,234,.68); }
+  .verdicts { display: grid; gap: 8px; margin-top: 12px; }
+  .verdict { display: flex; align-items: center; gap: 9px; font-size: 12.5px; font-weight: 700; color: #3e4d47; padding: 8px 10px; border-radius: 12px; background: #fbf8f1; border: 1px solid #eee7d9; }
+  .pill { display: inline-flex; align-items: center; justify-content: center; min-width: 62px; padding: 4px 8px; border-radius: 999px; font-size: 9.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+  .p-red { background: #b3261e; color: #fff8f6; }
+  .p-amber { background: #a9660e; color: #fffaf0; }
+  .p-green { background: #0b6350; color: #fffaf0; }
+  .floating { position: absolute; z-index: 5; right: 0; top: 2px; background: #fffdf8; border: 1px solid #e7e0d2; border-radius: 18px; padding: 13px 15px; display: flex; align-items: center; gap: 10px; box-shadow: 0 22px 44px -22px rgba(7,52,43,.45); transform: rotate(3deg); }
+  .floating .fi { width: 34px; height: 34px; border-radius: 11px; background: #edf6f1; color: #0b6350; display: flex; align-items: center; justify-content: center; }
+  .floating strong { display: block; font-size: 12.5px; font-weight: 800; color: #15231f; line-height: 1.25; }
+  .floating span { display: block; font-size: 10.5px; font-weight: 600; color: #7b8983; margin-top: 1px; }
+</style>
+</head>
+<body>
+  <svg class="pattern" viewBox="0 0 600 630" aria-hidden="true">
+    <defs>
+      <pattern id="stars" width="70" height="70" patternUnits="userSpaceOnUse">
+        <path d="M35 5l7 23 23 7-23 7-7 23-7-23L5 35l23-7z" fill="none" stroke="currentColor" stroke-width="1.3"/>
+        <circle cx="35" cy="35" r="5.5" fill="none" stroke="currentColor" stroke-width="1.3"/>
+      </pattern>
+    </defs>
+    <rect width="600" height="630" fill="url(#stars)"/>
+  </svg>
+  <div class="frame">
+    <div class="left">
+      <div class="brand">
+        <img src="../assets/icons/icon-192.png" alt="HalalScan">
+        <div class="brand-name">Halal<span>Scan</span></div>
+      </div>
+      <div class="eyebrow"><span class="dot"></span> HALAL FOOD CHECKER · PRIVATE BY DESIGN</div>
+      <h1>Scan the label.<em>Know what’s inside.</em></h1>
+      <p class="lead">Check packaged food for pork, alcohol, gelatin and doubtful additives — with a clear reason behind every flag.</p>
+      <div class="bottom">
+        <div class="url">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></svg>
+          nuralamrakib.github.io/halalscan
+        </div>
+        <div class="free"><strong>Free · No account</strong><br>Open source · Installable PWA</div>
+      </div>
+    </div>
+    <div class="right">
+      <div class="floating">
+        <div class="fi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 7.9 7.5 9.5 4.3-1.6 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg></div>
+        <div><strong>Private by design</strong><span>Camera stays on your phone</span></div>
+      </div>
+      <div class="phone">
+        <div class="scan">
+          <span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
+          <div class="barcode"><div class="bars"></div><span class="beam"></span></div>
+          <div class="scan-title">Point at a barcode</div>
+          <div class="scan-sub">See the reason, not just a colour</div>
+        </div>
+        <div class="verdicts">
+          <div class="verdict"><span class="pill p-red">Avoid</span> Pork gelatin · wine · blood</div>
+          <div class="verdict"><span class="pill p-amber">Check</span> Gelatin · E471 · flavourings</div>
+          <div class="verdict"><span class="pill p-green">No flags</span> Likely halal — not a certificate</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

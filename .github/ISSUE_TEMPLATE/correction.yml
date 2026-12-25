@@ -1,0 +1,73 @@
+name: Data or rule correction
+description: Report a wrong product result, a missing flag or an ingredient ruling to review.
+title: "[Correction] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve HalalScan. Please do **not** include personal information.
+        A photo of the actual ingredient label is the most useful evidence.
+  - type: input
+    id: product
+    attributes:
+      label: Product name
+      placeholder: e.g. Haribo Goldbears 300 g
+    validations:
+      required: true
+  - type: input
+    id: barcode
+    attributes:
+      label: Barcode (if known)
+      placeholder: e.g. 3103220009802
+    validations:
+      required: false
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of correction is this?
+      options:
+        - Product result looks wrong (ingredients or label data)
+        - An ingredient should be flagged but was missed
+        - An ingredient was flagged but should not be
+        - The explanation or advice is inaccurate
+        - A halal certifier or source needs updating
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong?
+      description: Tell us what HalalScan showed and what you expected instead.
+      placeholder: HalalScan said "No flags", but the label lists ...
+    validations:
+      required: true
+  - type: textarea
+    id: label
+    attributes:
+      label: Exact ingredient list on the pack
+      description: Copy the words exactly as printed, including any qualifiers such as "vegetable" or "microbial".
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Attach a clear photo of the ingredient label. Add links to manufacturer statements, certifier directories or published guidance.
+    validations:
+      required: false
+  - type: input
+    id: country
+    attributes:
+      label: Country where you bought it
+      placeholder: e.g. United Kingdom
+    validations:
+      required: false
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Before submitting
+      options:
+        - label: I have checked that the ingredient list is copied accurately and I understand HalalScan is a screening aid, not a fatwa or certificate.
+          required: true
