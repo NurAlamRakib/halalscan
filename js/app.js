@@ -36,7 +36,11 @@
     history: [],
     clearArmed: false,
     clearTimer: null,
-    lastFocusBeforeDialog: null
+    lastFocusBeforeDialog: null,
+    ocrJob: 0,
+    ocrBusy: false,
+    ocrWorker: null,
+    ocrPreviewUrl: null
   };
 
   const els = {};
@@ -868,12 +872,246 @@
     openSheet(els.barcodeDialog, els.barcodeInput);
   }
 
-  async function openIngredientsDialog(prefillText, prefillName) {
+  async function openIngredientsDialog(prefillText, prefillName, options) {
+    const opts = options || {};
     if (state.scanMode !== 'idle') await stopCamera(true);
     if (typeof prefillText === 'string') els.ingredientsInput.value = prefillText;
     if (typeof prefillName === 'string') els.manualNameInput.value = prefillName;
+    if (els.ingredientsHint) {
+      if (opts.fromOcr) {
+        els.ingredientsHint.textContent = 'Text read from your label photo on this device. Correct any OCR mistakes — especially E-numbers — before analysing.';
+        els.ingredientsHint.classList.add('field-hint--ocr');
+      } else {
+        els.ingredientsHint.textContent = 'Include everything inside the ingredients box, including additives in brackets. E-numbers like E471 are recognised.';
+        els.ingredientsHint.classList.remove('field-hint--ocr');
+      }
+    }
     setFieldError(els.ingredientsInput, els.ingredientsError, '');
     openSheet(els.ingredientsDialog, els.ingredientsInput.value ? els.ingredientsInput : (prefillName !== undefined ? els.manualNameInput : els.ingredientsInput));
+  }
+
+  /* ---------------------------------------------------------------------- *
+   * On-device label OCR (Tesseract.js; worker/core/lang lazy-loaded once)
+   * ---------------------------------------------------------------------- */
+  function setOcrProgress(label, pct) {
+    const value = Math.max(0, Math.min(100, Number(pct) || 0));
+    if (els.ocrProgressText) els.ocrProgressText.textContent = label;
+    if (els.ocrProgressPct) els.ocrProgressPct.textContent = Math.round(value) + '%';
+    if (els.ocrBarFill) els.ocrBarFill.style.width = value + '%';
+    if (els.ocrBar) els.ocrBar.setAttribute('aria-valuenow', String(Math.round(value)));
+  }
+
+  function showOcrError(message) {
+    if (!els.ocrError) return;
+    els.ocrError.textContent = message || '';
+    els.ocrError.hidden = !message;
+  }
+
+  function resetOcrUi() {
+    if (state.ocrPreviewUrl) {
+      try { URL.revokeObjectURL(state.ocrPreviewUrl); } catch (err) { /* noop */ }
+      state.ocrPreviewUrl = null;
+    }
+    if (els.ocrPreview) els.ocrPreview.hidden = true;
+    if (els.ocrPreviewImg) els.ocrPreviewImg.removeAttribute('src');
+    if (els.ocrProgress) els.ocrProgress.hidden = true;
+    showOcrError('');
+    if (els.ocrChooseBtn) els.ocrChooseBtn.disabled = false;
+    if (els.ocrChooseLabel) els.ocrChooseLabel.textContent = 'Choose or take a label photo';
+    if (els.ocrLang) els.ocrLang.disabled = false;
+    if (els.ocrFileInput) els.ocrFileInput.value = '';
+    setOcrProgress('Preparing text reader…', 0);
+  }
+
+  function onOcrDialogClosed() {
+    state.ocrJob++;
+    state.ocrBusy = false;
+    const worker = state.ocrWorker;
+    state.ocrWorker = null;
+    if (worker) {
+      try {
+        const t = worker.terminate();
+        if (t && typeof t.catch === 'function') t.catch(function () {});
+      } catch (err) { /* noop */ }
+    }
+    resetOcrUi();
+  }
+
+  async function openOcrDialog() {
+    if (state.scanMode !== 'idle') await stopCamera(true);
+    resetOcrUi();
+    openSheet(els.ocrDialog, els.ocrChooseBtn);
+  }
+
+  function prepareOcrImage(file) {
+    return new Promise(function (resolve, reject) {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = function () {
+        try {
+          const MAX_DIM = 2200;
+          let w = img.naturalWidth || img.width;
+          let h = img.naturalHeight || img.height;
+          if (!w || !h) throw new Error('IMAGE_DECODE');
+          const scale = Math.min(1, MAX_DIM / Math.max(w, h));
+          const cw = Math.max(1, Math.round(w * scale));
+          const ch = Math.max(1, Math.round(h * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = cw;
+          canvas.height = ch;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) throw new Error('IMAGE_DECODE');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, cw, ch);
+          ctx.drawImage(img, 0, 0, cw, ch);
+          URL.revokeObjectURL(url);
+          canvas.toBlob(function (blob) {
+            if (blob) resolve(blob);
+            else reject(new Error('IMAGE_DECODE'));
+          }, 'image/png');
+        } catch (err) {
+          URL.revokeObjectURL(url);
+          reject(new Error('IMAGE_DECODE'));
+        }
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        reject(new Error('IMAGE_DECODE'));
+      };
+      img.src = url;
+    });
+  }
+
+  // OCR sometimes reads a leading "E" as "6" (especially with the Bengali model).
+  // Repair only parenthesised codes that match a known additive code.
+  const OCR_E_CODES = new Set([
+    'e120', 'e322', 'e422', 'e428', 'e441', 'e470', 'e470a', 'e470b', 'e470c', 'e471',
+    'e472', 'e472a', 'e472b', 'e472c', 'e472d', 'e472e', 'e472f', 'e473', 'e474', 'e475',
+    'e476', 'e477', 'e481', 'e482', 'e491', 'e492', 'e493', 'e494', 'e495', 'e542',
+    'e570', 'e572', 'e627', 'e631', 'e635', 'e904', 'e920', 'e921',
+    'e432', 'e433', 'e434', 'e435', 'e436'
+  ]);
+
+  function cleanOcrText(text) {
+    let s = String(text || '').replace(/\s+/g, ' ').trim();
+    s = s.replace(/\(\s*[6G€£]\s*(\d{3}[a-fA-F]?)\s*\)/g, function (match, digits) {
+      const code = 'e' + digits.toLowerCase();
+      return OCR_E_CODES.has(code) ? '(E' + digits.toLowerCase() + ')' : match;
+    });
+    return s;
+  }
+
+  async function handleOcrFile(file) {
+    if (state.ocrBusy || !file) return;
+    showOcrError('');
+    if (!/^image\//i.test(file.type || '')) {
+      showOcrError('Choose an image file (JPG, PNG, WebP or a screenshot).');
+      return;
+    }
+    if (file.size > 25 * 1024 * 1024) {
+      showOcrError('That photo is larger than 25 MB. Choose a smaller or compressed image.');
+      return;
+    }
+    if (state.ocrPreviewUrl) {
+      try { URL.revokeObjectURL(state.ocrPreviewUrl); } catch (err) { /* noop */ }
+    }
+    state.ocrPreviewUrl = URL.createObjectURL(file);
+    els.ocrPreviewImg.src = state.ocrPreviewUrl;
+    els.ocrPreview.hidden = false;
+    await runOcrJob(file);
+  }
+
+  async function runOcrJob(file) {
+    const lang = els.ocrLang && els.ocrLang.value === 'ben' ? 'ben' : 'eng';
+    const langLabel = lang === 'ben' ? 'Bengali' : 'English';
+    const job = ++state.ocrJob;
+    state.ocrBusy = true;
+    els.ocrChooseBtn.disabled = true;
+    els.ocrLang.disabled = true;
+    els.ocrChooseLabel.textContent = 'Reading label…';
+    els.ocrProgress.hidden = false;
+    showOcrError('');
+    setOcrProgress('Preparing your photo…', 3);
+    let worker = null;
+
+    try {
+      if (!window.Tesseract || typeof window.Tesseract.createWorker !== 'function') {
+        throw new Error('OCR_LIB');
+      }
+      const prepared = await prepareOcrImage(file);
+      if (job !== state.ocrJob) return;
+      const base = new URL('./vendor/tesseract/', document.baseURI).href;
+      worker = await window.Tesseract.createWorker(lang, 1, {
+        workerPath: base + 'worker.min.js',
+        corePath: base + 'core',
+        langPath: base + 'lang',
+        workerBlobURL: false,
+        gzip: true,
+        logger: function (m) {
+          if (job !== state.ocrJob) return;
+          const status = String((m && m.status) || '');
+          const p = Math.max(0, Math.min(1, Number(m && m.progress) || 0));
+          if (status.indexOf('loading tesseract core') !== -1) setOcrProgress('Loading text reader…', 8 + p * 17);
+          else if (status.indexOf('initializing tesseract') !== -1) setOcrProgress('Starting text reader…', 25 + p * 7);
+          else if (status.indexOf('loading language') !== -1) setOcrProgress('Loading ' + langLabel + ' text data…', 32 + p * 16);
+          else if (status.indexOf('initializing api') !== -1) setOcrProgress('Preparing OCR…', 48 + p * 7);
+          else if (status.indexOf('recognizing text') !== -1) setOcrProgress(lang === 'ben' ? 'Reading Bengali label…' : 'Reading label text…', 55 + p * 45);
+        }
+      });
+      if (job !== state.ocrJob) {
+        try {
+          const t = worker.terminate();
+          if (t && typeof t.catch === 'function') t.catch(function () {});
+        } catch (err) { /* noop */ }
+        return;
+      }
+      state.ocrWorker = worker;
+      await worker.setParameters({ tessedit_pageseg_mode: '6', preserve_interword_spaces: '1' });
+      const result = await worker.recognize(prepared);
+      if (job !== state.ocrJob) return;
+      const rawText = result && result.data && result.data.text ? result.data.text : '';
+      const cleaned = cleanOcrText(rawText);
+      const letters = cleaned.replace(/[^\p{L}\p{N}]/gu, '').length;
+      if (letters < 8) throw new Error('OCR_EMPTY');
+
+      state.ocrBusy = false;
+      state.ocrWorker = null;
+      state.ocrJob++;
+      try {
+        const t = worker.terminate();
+        if (t && typeof t.catch === 'function') t.catch(function () {});
+      } catch (err) { /* noop */ }
+      setOcrProgress('Text read — opening checker…', 100);
+      closeSheet(els.ocrDialog);
+      window.setTimeout(function () {
+        openIngredientsDialog(cleaned, '', { fromOcr: true });
+      }, 90);
+    } catch (err) {
+      if (job !== state.ocrJob) return;
+      state.ocrWorker = null;
+      state.ocrBusy = false;
+      state.ocrJob++;
+      if (worker) {
+        try {
+          const t = worker.terminate();
+          if (t && typeof t.catch === 'function') t.catch(function () {});
+        } catch (e) { /* noop */ }
+      }
+      els.ocrProgress.hidden = true;
+      els.ocrChooseBtn.disabled = false;
+      els.ocrLang.disabled = false;
+      els.ocrChooseLabel.textContent = 'Try another photo';
+      let message = 'The text reader couldn’t finish on this device. Try a smaller or sharper photo, or paste the ingredients.';
+      if (err && err.message === 'OCR_LIB') {
+        message = 'The text reader didn’t load. Check your connection and try again, or paste the ingredients.';
+      } else if (err && err.message === 'IMAGE_DECODE') {
+        message = 'That image couldn’t be opened. On iPhone, choose a JPEG or screenshot instead of HEIC, or paste the ingredients.';
+      } else if (err && err.message === 'OCR_EMPTY') {
+        message = 'Couldn’t read enough ' + langLabel + ' text from that photo. Fill the frame with the ingredients, use good light and hold steady — or paste them instead.';
+      }
+      showOcrError(message);
+      if (window.console && console.warn) console.warn('HalalScan OCR failed:', err);
+    }
   }
 
   function handleBarcodeSubmit(event) {
@@ -943,7 +1181,7 @@
     els.scannerCard.classList.toggle('is-file-scanning', mode === 'file');
     els.startCameraBtn.hidden = active;
     els.stopCameraBtn.hidden = !active;
-    [els.uploadBtn, els.manualBtn, els.pasteBtn].forEach(function (btn) {
+    [els.uploadBtn, els.manualBtn, els.ocrBtn, els.pasteBtn].forEach(function (btn) {
       if (btn) btn.disabled = active;
     });
     if (mode === 'starting') {
@@ -1335,7 +1573,19 @@
       if (file) handleFile(file);
     });
     els.manualBtn.addEventListener('click', function () { openBarcodeDialog(''); });
-    els.pasteBtn.addEventListener('click', function () { openIngredientsDialog(undefined, undefined); });
+    els.pasteBtn.addEventListener('click', function () { openIngredientsDialog('', ''); });
+    els.ocrBtn.addEventListener('click', openOcrDialog);
+    els.ocrChooseBtn.addEventListener('click', function () {
+      if (state.ocrBusy) return;
+      els.ocrFileInput.value = '';
+      els.ocrFileInput.click();
+    });
+    els.ocrFileInput.addEventListener('change', function () {
+      const file = els.ocrFileInput.files && els.ocrFileInput.files[0];
+      els.ocrFileInput.value = '';
+      if (file) handleOcrFile(file);
+    });
+    els.ocrDialog.addEventListener('close', onOcrDialogClosed);
 
     // Demo chips (delegated)
     els.scannerCard.addEventListener('click', function (event) {
@@ -1495,6 +1745,7 @@
     els.stopCameraBtn = document.getElementById('stopCameraBtn');
     els.uploadBtn = document.getElementById('uploadBtn');
     els.manualBtn = document.getElementById('manualBtn');
+    els.ocrBtn = document.getElementById('ocrBtn');
     els.pasteBtn = document.getElementById('pasteBtn');
     els.barcodeFileInput = document.getElementById('barcodeFileInput');
     els.scanStatus = document.getElementById('scanStatus');
@@ -1512,8 +1763,23 @@
     els.ingredientsForm = document.getElementById('ingredientsForm');
     els.ingredientsInput = document.getElementById('ingredientsInput');
     els.ingredientsError = document.getElementById('ingredientsError');
+    els.ingredientsHint = document.getElementById('ingredientsHint');
     els.manualNameInput = document.getElementById('manualNameInput');
     els.fillSampleLabel = document.getElementById('fillSampleLabel');
+
+    els.ocrDialog = document.getElementById('ocrDialog');
+    els.ocrLang = document.getElementById('ocrLang');
+    els.ocrFileInput = document.getElementById('ocrFileInput');
+    els.ocrChooseBtn = document.getElementById('ocrChooseBtn');
+    els.ocrChooseLabel = document.getElementById('ocrChooseLabel');
+    els.ocrProgress = document.getElementById('ocrProgress');
+    els.ocrProgressText = document.getElementById('ocrProgressText');
+    els.ocrProgressPct = document.getElementById('ocrProgressPct');
+    els.ocrBar = document.getElementById('ocrBar');
+    els.ocrBarFill = document.getElementById('ocrBarFill');
+    els.ocrPreview = document.getElementById('ocrPreview');
+    els.ocrPreviewImg = document.getElementById('ocrPreviewImg');
+    els.ocrError = document.getElementById('ocrError');
 
     els.guideSearch = document.getElementById('guideSearch');
     els.guideClear = document.getElementById('guideClear');
@@ -1537,6 +1803,9 @@
     }
     document.querySelectorAll('[data-bind="ruleCount"]').forEach(function (el) {
       el.textContent = String(Rules.RULES.length);
+    });
+    document.querySelectorAll('[data-bind="version"]').forEach(function (el) {
+      el.textContent = Rules.META.version;
     });
     if (els.year) els.year.textContent = String(new Date().getFullYear());
     renderGuide();

@@ -13,7 +13,9 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (Rules) {
   'use strict';
 
-  const UNICODE_WORD = '\\p{L}\\p{N}_';
+  // Include combining marks (\p{M}) so Indic and Arabic-script words are treated
+  // as whole words; \w and \b in rule patterns are upgraded to match this class.
+  const UNICODE_WORD = '\\p{L}\\p{M}\\p{N}_';
   const UNICODE_WORD_CLASS = '[' + UNICODE_WORD + ']';
   const UNICODE_BOUNDARY =
     '(?:(?<!' + UNICODE_WORD_CLASS + ')(?=' + UNICODE_WORD_CLASS + ')|(?<=' + UNICODE_WORD_CLASS + ')(?!' + UNICODE_WORD_CLASS + '))';
@@ -82,6 +84,7 @@
       .replace(/[،、，]/g, ',')
       .replace(/[؛]/g, ';')
       .replace(/[؟]/g, '?')
+      .replace(/[।॥]/g, '.')
       .replace(/。/g, '.');
     // Decimal commas (e.g. "0,0 % vol") become decimal points.
     s = s.replace(/(\d),(\d)/g, '$1.$2');

@@ -29,10 +29,15 @@ Useful reports include:
 
 ## Privacy model
 
-- Camera frames and uploaded barcode photos are processed in the browser only.
+- Camera frames, uploaded barcode photos and label photos for OCR are processed
+  in the browser only. OCR runs in a Web Worker using bundled Tesseract.js files.
 - A live barcode lookup sends only the barcode digits to
   `world.openfoodfacts.org`. No account, device identifier or analytics payload
-  is attached by HalalScan.
+  is attached by HalalScan. OCR and pasted-text checks make no Open Food Facts
+  request.
+- On first OCR use, the browser downloads the text-reader worker, one core
+  build and the selected language model from this site; they are cached locally
+  for offline reuse.
 - Recent checks are stored in the browser's `localStorage` and can be cleared
   from the Recent tab.
 - Demo snapshots and their thumbnails are bundled locally and need no network.

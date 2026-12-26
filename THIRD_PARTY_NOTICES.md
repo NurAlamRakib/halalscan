@@ -24,6 +24,19 @@ terms.
 - **Project:** <https://github.com/mebjas/html5-qrcode>
 - **Licence:** Apache License 2.0; full text in `vendor/html5-qrcode.LICENSE`.
 
+## Tesseract.js, Tesseract.js-core and tessdata_fast (vendored OCR)
+
+- **Files:** `vendor/tesseract/tesseract.min.js`, `worker.min.js` (tesseract.js
+  v7.0.0); `vendor/tesseract/core/*.wasm.js` (tesseract.js-core v7.0.0);
+  `vendor/tesseract/lang/eng.traineddata.gz` and `ben.traineddata.gz`
+  (tessdata_fast).
+- **Projects:** <https://github.com/naptha/tesseract.js>,
+  <https://github.com/naptha/tesseract.js-core>,
+  <https://github.com/tesseract-ocr/tessdata_fast>.
+- **Licence:** Apache License 2.0; texts are in `vendor/tesseract/`.
+- **Use:** On-device optical character recognition of ingredient labels.
+  Files are unmodified and loaded lazily only when OCR is used.
+
 ## Fonts (self-hosted)
 
 - **Fraunces** by Undercase Type / Phaedra Charles & Flavia Zimbardi.

@@ -15,7 +15,7 @@
   'use strict';
 
   const API_BASE = 'https://world.openfoodfacts.org';
-  const APP_VERSION = '1.0.0';
+  const APP_VERSION = '1.1.0';
   const USER_AGENT = 'HalalScan/' + APP_VERSION + ' (open-source halal food checker; https://github.com/NurAlamRakib/halalscan)';
   const FIELDS = [
     'code',

@@ -4,11 +4,13 @@
  * Caches the app shell for fast repeat visits and offline use.
  * - Navigations: network-first, fallback to cached index.html
  * - Same-origin static assets: stale-while-revalidate
+ * - Tesseract worker/core/language files are fetched on first OCR use and
+ *   then cached at runtime by the same-origin stale-while-revalidate handler.
  * - Cross-origin requests (Open Food Facts API & product images): untouched
  *
  * Bump CACHE_VERSION when shipping a new release.
  */
-const CACHE_VERSION = '1.0.0';
+const CACHE_VERSION = '1.1.0';
 const CACHE_NAME = 'halalscan-shell-v' + CACHE_VERSION;
 
 const APP_SHELL = [
@@ -21,6 +23,7 @@ const APP_SHELL = [
   './js/demo-products.js',
   './js/app.js',
   './vendor/html5-qrcode.min.js',
+  './vendor/tesseract/tesseract.min.js',
   './manifest.webmanifest',
   './assets/icons/favicon.svg',
   './assets/icons/favicon-32.png',

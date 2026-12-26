@@ -156,6 +156,22 @@ test('mono- and diglycerides are flagged unless a plant source qualifies that cl
   assert.equal(A.analyzeIngredients('E471, vegetable oil, salt').status, 'doubtful');
 });
 
+test('fatty-acid emulsifiers E470 and E473-E477 are clause-qualified', () => {
+  assert.deepEqual(flagIds(A.analyzeIngredients('E476, sugar, cocoa butter')), ['fatty_acid_emulsifiers']);
+  assert.equal(A.analyzeIngredients('E476, sugar, cocoa butter').status, 'doubtful');
+  assert.deepEqual(flagIds(A.analyzeIngredients('E476 (palm oil), sugar')), []);
+  assert.deepEqual(flagIds(A.analyzeIngredients('PGPR, sugar')), ['fatty_acid_emulsifiers']);
+  assert.deepEqual(flagIds(A.analyzeIngredients('PGPR (vegetable), sugar')), []);
+  assert.deepEqual(flagIds(A.analyzeIngredients('E470a, salt')), ['fatty_acid_emulsifiers']);
+  assert.deepEqual(flagIds(A.analyzeIngredients('E470a (palm), salt')), []);
+  assert.deepEqual(flagIds(A.analyzeIngredients('sucrose esters of fatty acids, water')), ['fatty_acid_emulsifiers']);
+  assert.deepEqual(flagIds(A.analyzeIngredients('sucrose esters of fatty acids (plant), water')), []);
+  // E472 stays with the mono- and diglycerides rule; E621 is still unflagged.
+  assert.deepEqual(flagIds(A.analyzeIngredients('E472e, salt')), ['mono_diglycerides']);
+  assert.deepEqual(flagIds(A.analyzeIngredients('E473, salt')), ['fatty_acid_emulsifiers']);
+  assert.deepEqual(flagIds(A.analyzeIngredients('E621, salt')), []);
+});
+
 test('carmine and shellac are check-level, not automatic haram', () => {
   const carmine = A.analyzeIngredients('E120, sugar');
   assert.deepEqual(flagIds(carmine), ['carmine']);
@@ -181,6 +197,10 @@ test('L-cysteine and enzymes are skipped for qualified fermentation or microbial
   assert.deepEqual(flagIds(A.analyzeIngredients('animal enzymes, milk')), ['enzymes']);
   assert.deepEqual(flagIds(A.analyzeIngredients('microbial enzymes, milk')), []);
   assert.deepEqual(flagIds(A.analyzeIngredients('enzymes (plant), milk')), []);
+  assert.deepEqual(flagIds(A.analyzeIngredients('lipase, salt')), ['enzymes']);
+  assert.deepEqual(flagIds(A.analyzeIngredients('microbial lipase, salt')), []);
+  assert.deepEqual(flagIds(A.analyzeIngredients('transglutaminase, salt')), ['enzymes']);
+  assert.deepEqual(flagIds(A.analyzeIngredients('transglutaminase (microbial), salt')), []);
 });
 
 test('rennet and pepsin depend on the stated source', () => {
@@ -364,6 +384,43 @@ test('manual label checks work offline and handle empty input', () => {
   assert.equal(A.extractClaims(['en:vegan']).hasVeganClaim, true);
   assert.equal(A.extractClaims(['en:vegan']).hasVegetarianClaim, true);
   assert.equal(A.extractClaims(['en:non-halal']).hasHalalClaim, false);
+});
+
+test('Bengali labels: pork, gelatin, E471, whey, E120, flavours, alcohol and meat', () => {
+  const full = A.analyzeIngredients('উপাদান: গ্লুকোজ সিরাপ, চিনি, জেলাটিন, সাইট্রিক অ্যাসিড, প্রাকৃতিক ও কৃত্রিম ফ্লেভার, ইমালসিফায়ার (E471), হুই পাউডার, রং (E120), লবণ।');
+  assert.equal(full.status, 'doubtful');
+  const fullIds = flagIds(full);
+  for (const id of ['gelatin', 'mono_diglycerides', 'carmine', 'flavorings', 'whey']) {
+    assert.ok(fullIds.includes(id), 'expected ' + id + ' in ' + fullIds.join(', '));
+  }
+
+  const pork = A.analyzeIngredients('শূকরের জেলাটিন, চিনি, পানি');
+  assert.equal(pork.status, 'haram');
+  assert.deepEqual(flagIds(pork), ['pork']);
+
+  assert.equal(A.analyzeIngredients('শূকরের মাংস, লবণ').status, 'haram');
+  assert.deepEqual(flagIds(A.analyzeIngredients('জেলাটিন (মাছ), চিনি')), []);
+  assert.deepEqual(flagIds(A.analyzeIngredients('হালাল জেলাটিন, চিনি')), []);
+  assert.deepEqual(flagIds(A.analyzeIngredients('হুই পাউডার (মাইক্রোবিয়াল), চিনি')), []);
+  assert.deepEqual(flagIds(A.analyzeIngredients('অ্যালকোহলমুক্ত, পানি')), []);
+  assert.deepEqual(flagIds(A.analyzeIngredients('অ্যালকোহল, পানি')), ['alcohol']);
+  assert.equal(A.analyzeIngredients('মদ, চিনি').status, 'haram');
+  assert.ok(flagIds(A.analyzeIngredients('মদ, চিনি')).includes('intoxicants'));
+  assert.ok(flagIds(A.analyzeIngredients('বিয়ার, পানি')).includes('intoxicants'));
+
+  const chicken = A.analyzeIngredients('মুরগির মাংস, লবণ, মসলা');
+  assert.equal(chicken.status, 'doubtful');
+  assert.deepEqual(flagIds(chicken), ['meat_unverified']);
+  assert.deepEqual(flagIds(A.analyzeIngredients('মুরগির ডিম, চিনি')), []);
+  assert.deepEqual(flagIds(A.analyzeIngredients('সয়া মাংস, লবণ')), []);
+  assert.deepEqual(flagIds(A.analyzeIngredients('উদ্ভিজ্জ চর্বি, লবণ')), []);
+  assert.deepEqual(flagIds(A.analyzeIngredients('চর্বি, লবণ')), ['animal_fats']);
+  assert.ok(flagIds(A.analyzeIngredients('রেনেট, লবণ')).includes('rennet'));
+  assert.deepEqual(flagIds(A.analyzeIngredients('রেনেট (মাইক্রোবিয়াল), লবণ')), []);
+  assert.ok(flagIds(A.analyzeIngredients('এনজাইম, লবণ')).includes('enzymes'));
+  assert.deepEqual(flagIds(A.analyzeIngredients('এনজাইম (মাইক্রোবিয়াল), লবণ')), []);
+  assert.ok(flagIds(A.analyzeIngredients('লেসিথিন, লবণ')).includes('lecithin'));
+  assert.deepEqual(flagIds(A.analyzeIngredients('লেসিথিন (সয়া), লবণ')), []);
 });
 
 test('flags are ordered haram first and deduplicated per rule', () => {

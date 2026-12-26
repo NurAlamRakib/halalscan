@@ -51,12 +51,14 @@ worker has cached them.
 | `js/analyzer.js` | Text normalisation, clause-aware matcher, product/manual verdicts |
 | `js/off.js` | Open Food Facts client, barcode validation, error types |
 | `js/demo-products.js` | Four offline snapshots from Open Food Facts |
-| `js/app.js` | UI state, camera/file scanning, history, routing, guide rendering |
-| `sw.js`, `manifest.webmanifest` | PWA offline shell and install metadata |
+| `js/app.js` | UI state, camera/file scanning, on-device OCR flow, history, routing, guide rendering |
+| `sw.js`, `manifest.webmanifest` | PWA offline shell/runtime cache and install metadata |
+| `vendor/html5-qrcode.min.js` | Barcode decoding library (Apache-2.0) |
+| `vendor/tesseract/` | Tesseract.js v7, core builds, English/Bengali OCR models and licences |
 | `tests/analyzer.test.js`, `tests/off.test.js` | Node tests for rules and API client |
 | `docs/RESEARCH.md` | Research notes, sources and design decisions |
 | `docs/LINKEDIN_POST.md` | Launch post drafts for sharing the project |
-| `tools/` | Screenshot capture helper and the social-cover design |
+| `tools/` | Screenshot capture helper, social-cover design and sample-label workflow |
 
 ## Changing the rulebook
 
@@ -119,10 +121,26 @@ Product records come from Open Food Facts. If a label is wrong, use the
 list. If you can, also fix the product directly on
 [Open Food Facts](https://world.openfoodfacts.org/) so every app benefits.
 
+## Adding an OCR language
+
+The label rulebook and the OCR reader are separate:
+
+1. **Label matching** means adding keywords to rules in `js/rules.js`. Always add
+   positive *and* negative tests in `tests/analyzer.test.js`.
+2. **OCR** means adding a `traineddata.gz` model under
+   `vendor/tesseract/lang/`, adding an `<option>` in `index.html#ocrLang`,
+   mapping the value in `runOcrJob` (default stays English), and updating the
+   first-use size note. Do **not** precache language models in `sw.js`; they are
+   cached at runtime on first use. Test the new language offline after one
+   online run and include the model's licence in `vendor/tesseract/`.
+
+Never add OCR or analytics services that upload label photos. OCR output is
+always user-reviewed before analysis.
+
 ## Translations
 
-The rulebook already recognises label text in fifteen languages, but the
-interface is English-first. When adding a UI language:
+The rulebook and OCR already cover labels beyond English, but the interface is
+English-first. When adding a UI language:
 
 - keep English as the fallback and persist the choice locally;
 - do not translate religious terms into misleading equivalents (for example,
@@ -135,6 +153,7 @@ Small, focused commits are appreciated, for example:
 
 ```text
 feat(rules): flag French "petit-lait" as whey
+feat(ocr): add Bengali label model with review-before-check flow
 fix(ui): keep history results visible on mobile
 docs: add IFANCA dairy source to research notes
 ```

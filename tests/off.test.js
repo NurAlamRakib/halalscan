@@ -50,7 +50,7 @@ test('fetchProduct returns a product and identifies the app to Open Food Facts',
   assert.equal(calls.length, 1);
   assert.equal(calls[0].init.method, 'GET');
   assert.equal(calls[0].init.headers.Accept, 'application/json');
-  assert.match(calls[0].init.headers['User-Agent'], /^HalalScan\/1\.0\.0/);
+  assert.match(calls[0].init.headers['User-Agent'], /^HalalScan\/1\.1\.0/);
 });
 
 test('UPC-A 12 digit codes fall back to zero-padded EAN-13 when missing', async () => {

@@ -24,7 +24,7 @@
   'use strict';
 
   const META = {
-    version: '1.0.0',
+    version: '1.1.0',
     lastReviewed: '2026-12-26',
     disclaimer:
       'HalalScan is an educational ingredient-screening tool, not a fatwa, halal certification body, or laboratory test. Scholars and certifiers differ on some ingredients. Always verify with a trusted scholar or certifier when a ruling matters.'
@@ -52,7 +52,8 @@
     '植物性|ベジタリアン|ヴィーガン|大豆|植物|ココナッツ|ひまわり|菜種|とうもろこし|' +
     '채식|비건|대두|식물성|코코넛|옥수수|해바라기|유채|' +
     'bitkisel|sebze|vejetaryen|vegan|soya|aycicek|misir|hindistan cevizi|' +
-    'nabati|vegetarian|kedelai|jagung|bunga matahari|kelapa';
+    'nabati|vegetarian|kedelai|jagung|bunga matahari|kelapa|' +
+    'উদ্ভিজ্জ|উদ্ভিজ|উদ্ভিদ|নিরামিষ|ভেজিটেরিয়ান|ভেগান|সয়া|সোয়া|নারিকেল|পাম|সূর্যমুখী';
 
   const FERMENTATION_CONTEXT =
     '\\b(?:fermentation|fermented|ferment|ferments|fermenting|fermentative|' +
@@ -77,7 +78,8 @@
     '発酵|微生物|植物性|ベジタリアン|ハラール|' +
     '발효|미생물|식물성|채식|할랄|' +
     'helal|bitkisel|mikrobiyal|fermente|' +
-    'halal|nabati|fermentasi|mikroba';
+    'halal|nabati|fermentasi|mikroba|' +
+    'মাইক্রোবিয়াল|উদ্ভিজ্জ|উদ্ভিজ|অণুজীব|ছত্রাক|হালাল|গাঁজন|ফারমেন্টেশন|উদ্ভিদ';
 
   const MEAT_PLANT_CONTEXT =
     PLANT_CONTEXT +
@@ -112,7 +114,8 @@
     '植物|素食|素肉|素鸡|素雞|大豆|豆腐|香菇|蘑菇|鹰嘴豆|鷹嘴豆|蔬菜|番茄|西红柿|西紅柿|椰肉|面筋|麵筋|' +
     'vejetaryen|vegan|sebze|mantar|nohut|mercimek|fasulye|domates|soya|' +
     'sayuran|vegetarian|vegan|kedelai|tahu|jamur|kacang|tomat|kelapa|' +
-    'halal|helal|حلال|清真|ハラール|할랄';
+    'halal|helal|حلال|清真|ハラール|할랄|' +
+    'হালাল|উদ্ভিজ্জ|উদ্ভিজ|নিরামিষ|ভেজিটেরিয়ান|ভেগান|সয়া|টোফু|মাশরুম|ছোলা|ডাল|টমেটো|নারিকেল|বাদাম';
 
   const RULES = [
     /* ------------------------------------------------------------------ *
@@ -124,7 +127,7 @@
       code: '',
       level: 'haram',
       group: 'Meat & animal derivatives',
-      aliases: ['pork', 'pig', 'lard', 'porcine', 'pigskin', 'lardon', 'saindoux', 'Schweinefleisch', 'Schweinegelatine', 'Schweinefett', 'Schweineschmalz', 'Schwein', 'cerdo', 'maiale', 'porco', 'varken', 'wieprzowina', 'fläsk', 'domuz', 'babi', '猪肉', 'خنزير'],
+      aliases: ['pork', 'pig', 'lard', 'porcine', 'pigskin', 'lardon', 'saindoux', 'Schweinefleisch', 'Schweinegelatine', 'Schweinefett', 'Schweineschmalz', 'Schwein', 'cerdo', 'maiale', 'porco', 'varken', 'wieprzowina', 'fläsk', 'domuz', 'babi', '猪肉', 'خنزير', 'শূকরের মাংস', 'শুকরের মাংস'],
       patterns: [
         '\\bpork(?:y|s|ed)?\\b',
         '\\bpigs?\\b',
@@ -156,7 +159,9 @@
         '\\b(?:ال)?خنزير\\b',
         '\\b(?:ال)?خنزیر\\b',
         '\\b(?:ال)?خوک\\b',
-        'শূকর|শুকর|শূকরের',
+        '\\bশূকর\\w*\\b',
+        '\\bশুকর\\w*\\b',
+        '\\bবরাহ\\w*\\b',
         'सूअर',
         '\\b돼지\\w*\\b',
         '豚肉|猪肉|豬肉|イノシシ|イノブタ|ポーク',
@@ -191,7 +196,7 @@
       code: '',
       level: 'haram',
       group: 'Intoxicants',
-      aliases: ['wine', 'beer', 'rum', 'vodka', 'whisky', 'whiskey', 'brandy', 'liqueur', 'liquor', 'sake', 'gin', 'cider', 'champagne', 'prosecco', 'sherry', 'cooking wine', 'vin', 'bière', 'Wein', 'Bier', 'vino', 'cerveza', 'birra', 'ビール', '啤酒'],
+      aliases: ['wine', 'beer', 'rum', 'vodka', 'whisky', 'whiskey', 'brandy', 'liqueur', 'liquor', 'sake', 'gin', 'cider', 'champagne', 'prosecco', 'sherry', 'cooking wine', 'vin', 'bière', 'Wein', 'Bier', 'vino', 'cerveza', 'birra', 'ビール', '啤酒', 'মদ', 'ওয়াইন', 'বিয়ার', 'হুইস্কি', 'ভদকা'],
       patterns: [
         '\\bwines?\\b',
         '\\bwine gums?\\b',
@@ -232,6 +237,12 @@
         '啤酒',
         'ビール',
         '맥주',
+        '\\bমদ\\w*\\b',
+        '\\bওয়াইন\\w*\\b',
+        '\\bওাইন\\w*\\b',
+        '\\bবিয়ার\\w*\\b',
+        '\\bহুইস্কি\\w*\\b',
+        '\\bভদকা\\w*\\b',
         '\\bales?\\b',
         '\\brum\\b',
         '\\brhum\\b',
@@ -351,13 +362,16 @@
       codeNote: 'Sometimes shown as E441 or E428 on older or imported labels.',
       level: 'check',
       group: 'Gelling agents & proteins',
-      aliases: ['gelatin', 'gelatine', 'gélatine', 'Gelatine', 'gelatina', 'żelatyna', 'желатин', 'جيلاتين', '明胶', '吉利丁', 'ゼラチン', '젤라틴', 'jelatin', 'E441', 'E428', 'INS 428'],
+      aliases: ['gelatin', 'gelatine', 'gélatine', 'Gelatine', 'gelatina', 'żelatyna', 'желатин', 'جيلاتين', '明胶', '吉利丁', 'ゼラチン', '젤라틴', 'jelatin', 'E441', 'E428', 'INS 428', 'জেলাটিন', 'জিলেটিন', 'জেলেটিন'],
       patterns: [
         '\\bgelatine?s?\\b',
         '\\bgelatina\\b',
         '\\bzelatyna\\b',
         '\\bжелатин\\w*\\b',
         '\\bجيلاتين\\b',
+        '\\bজেলাটিন\\w*\\b',
+        '\\bজিলেটিন\\w*\\b',
+        '\\bজেলেটিন\\w*\\b',
         '\\bجلاتين\\b',
         '\\bجيلاطين\\b',
         '明胶|明膠|吉利丁|吉利丁片',
@@ -377,7 +391,8 @@
         'rybna|rybia|roslinna|ikan|nabati|sebze|balik|sebze bazli|bitkisel)\\b|' +
         'حلال|سمك|أسماك|نباتي|نباتية|جيلاتين حلال|جيلاتين سمك|جيلاتين نباتي|' +
         '清真|鱼|魚|植物|素食|纯素|ゼラチン|魚|植物性|ハラール|젤라틴|생선|식물성|할랄|' +
-        'halal|ikan|nabati|vegetarian'
+        'halal|ikan|nabati|vegetarian|' +
+        'হালাল|মাছ|সামুদ্রিক|উদ্ভিজ্জ|উদ্ভিজ|নিরামিষ|ভেগান|ভেজিটেরিয়ান'
       ,
       reason:
         'Gelatin is made by boiling animal skin, bones and connective tissue. Unless the label states a halal, fish or plant source, it may be pork or beef that was not slaughtered correctly.',
@@ -421,6 +436,52 @@
       foundIn: 'Bread, margarine, ice cream, peanut butter, cakes, biscuits and confectionery.'
     },
     {
+      id: 'fatty_acid_emulsifiers',
+      name: 'Fatty-acid emulsifiers (E470, E473–E477)',
+      code: 'E470 · E473–E477',
+      level: 'check',
+      group: 'Emulsifiers & fats',
+      aliases: ['E470', 'E470a', 'E473', 'E474', 'E475', 'E476', 'E477', 'PGPR', 'polyglycerol polyricinoleate', 'sucrose esters of fatty acids', 'sucroglycerides', 'polyglycerol esters of fatty acids', 'propylene glycol esters of fatty acids', 'salts of fatty acids', 'Zuckerester', 'Polyglycerinpolyricinoleat', 'ésters de sacarosa', 'esteres de sacarosa', 'esteri di saccarosio', 'émulsifiants E476', 'E476 emulsifier'],
+      patterns: [
+        '\\be ?470(?: ?[abc])?\\b',
+        '\\be ?47[3-7]\\b',
+        '\\bsalts? of fatty acids\\b',
+        '\\bfatty acid salts?\\b',
+        '\\bsucrose esters?(?: of fatty acids?)?\\b',
+        '\\bsucroesters?\\b',
+        '\\bsucroglycerides?\\b',
+        '\\bpolyglycerol esters?(?: of fatty acids?)?\\b',
+        '\\bpolyglycerol polyricinoleate\\b',
+        '\\bpgpr\\b',
+        '\\bpropylene glycol esters?(?: of fatty acids?)?\\b',
+        '\\bzuckerester\\w*\\b',
+        '\\bsucroglycerid\\w*\\b',
+        '\\bpolyglycerinester\\w*\\b',
+        '\\bpolyglycerinpolyricinoleat\\w*\\b',
+        '\\bpropylenglykolester\\w*\\b',
+        '\\besteres? de (?:sacarosa|poliglicerol|propilenglicol)\\b',
+        '\\bsucrogliceridos?\\b',
+        '\\bpolirricinoleato de poliglicerol\\b',
+        '\\besters? de (?:sucrose|polyglycerol|propylene glycol)\\b',
+        '\\bpolyricinoleate de polyglycerol\\b',
+        '\\bsucroglycerides?\\b',
+        '\\besteri di (?:saccarosio|poliglicerolo|propilenglicole)\\b',
+        '\\bsucrogliceridi\\b',
+        '\\bpolirricinoleato di poliglicerolo\\b',
+        '\\besteres? de (?:sacarose|poliglicerol|propilenoglicol)\\b',
+        '\\bpolirricinoleato de poliglicerol\\b',
+        '\\bsucrose-esters?\\b',
+        '\\bpolyglycerol-esters?\\b',
+        '\\bpolyglycerolpolyricinoleaat\\b'
+      ],
+      allowContext: PLANT_CONTEXT,
+      reason:
+        'These emulsifiers (E470, E473–E477) are built from fatty acids combined with glycerol, sucrose, polyglycerol or propylene glycol. The fatty acids or carrier can be plant-based or animal-derived (including from pork); the label usually does not say which.',
+      advice:
+        'Look for “vegetable” or “plant-based”, or a trusted halal certificate. Otherwise ask the manufacturer.',
+      foundIn: 'Chocolate (PGPR / E476), margarine, ice cream, whipped toppings, sauces, baked goods and chewing gum.'
+    },
+    {
       id: 'glycerin',
       name: 'Glycerin / glycerol (E422)',
       code: 'E422',
@@ -457,7 +518,7 @@
       code: 'E120',
       level: 'check',
       group: 'Colours',
-      aliases: ['E120', 'carmine', 'carminic acid', 'cochineal', 'cochineal extract', 'Natural Red 4', 'carmin', 'Karmin', 'cochenille', 'cochinilla', 'cocciniglia', 'cochonilha', 'koszenila', 'кармин', 'кошениль', 'قرمز', '胭脂虫红', 'カルミン', '코치닐', 'karmin'],
+      aliases: ['E120', 'carmine', 'carminic acid', 'cochineal', 'cochineal extract', 'Natural Red 4', 'carmin', 'Karmin', 'cochenille', 'cochinilla', 'cocciniglia', 'cochonilha', 'koszenila', 'кармин', 'кошениль', 'قرمز', '胭脂虫红', 'カルミン', '코치닐', 'karmin', 'কারমাইন', 'কোচিনিয়াল', 'কচিনিল'],
       patterns: [
         '\\bcarmines?\\b',
         '\\bcarmin\\b',
@@ -479,6 +540,11 @@
         '\\be ?120\\b',
         '\\bкармин\\w*\\b',
         '\\bкошенил\\w*\\b',
+        '\\bকারমাইন\\w*\\b',
+        '\\bকার্মিন\\w*\\b',
+        '\\bকচিনিয়াল\\w*\\b',
+        '\\bকোচিনিয়াল\\w*\\b',
+        '\\bকচিনিল\\w*\\b',
         'قرمز|كوشينيل|كارمين|کوشینیل|کارمین',
         '胭脂虫红|胭脂蟲紅|洋红|洋紅',
         'コチニール|カルミン',
@@ -497,7 +563,7 @@
       code: 'E904',
       level: 'check',
       group: 'Glazing agents',
-      aliases: ['E904', 'shellac', 'lac resin', "confectioner's glaze", 'confectioners glaze', 'resinous glaze', 'gomme laque', 'Schellack', 'goma laca', 'gommalacca', 'schellak', 'szelak', 'шеллак', 'شيلاك', '虫胶', '紫胶', 'セラック', '셸락'],
+      aliases: ['E904', 'shellac', 'lac resin', "confectioner's glaze", 'confectioners glaze', 'resinous glaze', 'gomme laque', 'Schellack', 'goma laca', 'gommalacca', 'schellak', 'szelak', 'шеллак', 'شيلاك', '虫胶', '紫胶', 'セラック', '셸락', 'শেলাক', 'শেল্যাক', 'লাক্ষা'],
       patterns: [
         '\\bshellac\\b',
         '\\blac resin\\b',
@@ -511,6 +577,9 @@
         '\\bschellak\\b',
         '\\bszelak\\w*\\b',
         '\\bшеллак\\w*\\b',
+        '\\bশেলাক\\w*\\b',
+        '\\bশেল্যাক\\w*\\b',
+        '\\bলাক্ষা\\w*\\b',
         '\\be ?904\\b',
         'شيلاك|شلاك|شيلك',
         '虫胶|蟲膠|紫胶|紫膠|洋干漆',
@@ -560,7 +629,7 @@
       code: '',
       level: 'check',
       group: 'Dough conditioners & enzymes',
-      aliases: ['rennet', 'animal rennet', 'microbial rennet', 'vegetable rennet', 'chymosin', 'présure', 'Lab', 'cuajo', 'caglio', 'coalho', 'stremsel', 'quimosina', 'сычужный фермент', 'منفحة', '凝乳酶', 'レンネット', '레넷'],
+      aliases: ['rennet', 'animal rennet', 'microbial rennet', 'vegetable rennet', 'chymosin', 'présure', 'Lab', 'cuajo', 'caglio', 'coalho', 'stremsel', 'quimosina', 'сычужный фермент', 'منفحة', '凝乳酶', 'レンネット', '레넷', 'রেনেট', 'রেনিন'],
       patterns: [
         '\\brennet\\w*\\b',
         '\\bpresure\\b',
@@ -573,6 +642,8 @@
         '\\bchimosina\\b',
         '\\blab\\b',
         '\\btierlab\\b',
+        '\\bরেনেট\\w*\\b',
+        '\\bরেনিন\\w*\\b',
         '\\bсычужн\\w* фермент\\w*\\b',
         '\\bреннин\\b',
         '\\bреннет\\b',
@@ -596,9 +667,13 @@
       code: '',
       level: 'check',
       group: 'Dough conditioners & enzymes',
-      aliases: ['enzymes', 'enzyme', 'animal enzymes', 'microbial enzymes', 'Enzyme', 'enzimas', 'enzimi', 'enzymen', 'enzymy', 'ферменты', 'إنزيمات', '酶', '酵素', '효소', 'enzim'],
+      aliases: ['enzymes', 'enzyme', 'animal enzymes', 'microbial enzymes', 'Enzyme', 'enzimas', 'enzimi', 'enzymen', 'enzymy', 'lipase', 'transglutaminase', 'ферменты', 'إنزيمات', '酶', '酵素', '효소', 'enzim', 'এনজাইম'],
       patterns: [
         '\\benzym\\w*\\b',
+        '\\blipases?\\b',
+        '\\btransglutaminases?\\b',
+        '\\bprotein glutaminase\\b',
+        '\\bএনজাইম\\w*\\b',
         '\\benzimas?\\b',
         '\\benzimi\\b',
         '\\benzymen\\b',
@@ -649,7 +724,7 @@
       code: '',
       level: 'check',
       group: 'Alcohol & flavourings',
-      aliases: ['alcohol', 'ethanol', 'ethyl alcohol', 'alcool', 'Alkohol', 'alcol', 'etanolo', 'etanol', 'этанол', 'спирт', 'كحول', '酒精', '乙醇', 'アルコール', 'エタノール', '알코올', '에탄올', 'alkol'],
+      aliases: ['alcohol', 'ethanol', 'ethyl alcohol', 'alcool', 'Alkohol', 'alcol', 'etanolo', 'etanol', 'этанол', 'спирт', 'كحول', '酒精', '乙醇', 'アルコール', 'エタノール', '알코올', '에탄올', 'alkol', 'অ্যালকোহল', 'এলকোহল', 'মদ্যজাত'],
       patterns: [
         '\\balcohols?\\b',
         '\\balcools?\\b',
@@ -662,6 +737,9 @@
         '\\bэтанол\\w*\\b',
         '\\bспирт\\w*\\b',
         '\\betil alkol\\w*\\b',
+        '\\bঅ্যালকোহল\\w*\\b',
+        '\\bএলকোহল\\w*\\b',
+        '\\bমদ্যজাত\\w*\\b',
         '\\balkol\\w*\\b',
         '\\balkohol\\w*\\b',
         'كحول|الكحول|كحولي',
@@ -688,7 +766,8 @@
         'vol\\s*0(?:[.,]0+)?\\s*%|' +
         'خالي من الكحول|بدون كحول|منزوع الكحول|خال من الكحول|' +
         '无酒精|無酒精|不含酒精|无醇|零酒精|ノンアルコール|アルコールフリー|무알코올|알코올 프리|' +
-        'alkolsuz|alkolsüz',
+        'alkolsuz|alkolsüz|' +
+        'অ্যালকোহলমুক্ত|অ্যালকোহলহীন|অ্যালকোহল ছাড়া|অ্যালকোহল নেই|অ্যালকোহল ফ্রি',
       reason:
         '“Alcohol” in a flavour, extract or carrier usually means ethanol. Its source may be synthetic or from an intoxicating drink, and scholars discuss the difference; sugar alcohols and fatty alcohols are not ethanol.',
       advice:
@@ -701,7 +780,7 @@
       code: '',
       level: 'check',
       group: 'Alcohol & flavourings',
-      aliases: ['natural flavor', 'natural flavour', 'artificial flavor', 'artificial flavour', 'flavoring', 'flavouring', 'aroma', 'arôme', 'Aroma', 'aromi', 'aromas', 'saborizante', 'aromat', '香精', '香料', 'perisa', 'منكهات'],
+      aliases: ['natural flavor', 'natural flavour', 'artificial flavor', 'artificial flavour', 'flavoring', 'flavouring', 'aroma', 'arôme', 'Aroma', 'aromi', 'aromas', 'saborizante', 'aromat', '香精', '香料', 'perisa', 'منكهات', 'ফ্লেভার', 'স্বাদগন্ধ'],
       patterns: [
         '\\bflavou?rings?\\b',
         '\\bflavou?rs?\\b',
@@ -716,6 +795,8 @@
         '\\baromatizzant\\w*\\b',
         '\\bperisa\\b',
         '\\bpenambah perisa\\b',
+        '\\bফ্লেভার\\w*\\b',
+        '\\bস্বাদগন্ধ\\w*\\b',
         '香精',
         '香料',
         '향료',
@@ -782,11 +863,14 @@
       code: '',
       level: 'check',
       group: 'Dairy derivatives',
-      aliases: ['whey', 'whey protein', 'whey powder', 'lactosérum', 'petit-lait', 'Molke', 'suero de leche', 'siero di latte', 'soro de leite', 'wei', 'serwatka', 'сыворотка', 'مصل اللبن', '乳清', 'ホエイ', '유청'],
+      aliases: ['whey', 'whey protein', 'whey powder', 'lactosérum', 'petit-lait', 'Molke', 'suero de leche', 'siero di latte', 'soro de leite', 'wei', 'serwatka', 'сыворотка', 'مصل اللبن', '乳清', 'ホエイ', '유청', 'হুই পাউডার', 'হোয়ে'],
       patterns: [
         '\\bwhey\\b',
         '\\blactoserum\\b',
         '\\bpetit lait\\b',
+        '\\bহুই পাউডার\\b',
+        '\\bহুই প্রোটিন\\w*\\b',
+        '\\bহোয়ে\\w*\\b',
         '\\bmolke\\b',
         '\\bsuero (?:de leche|lacteo)\\b',
         '\\bsiero di latte\\b',
@@ -810,7 +894,8 @@
         'mikrobiyal|bitkisel|fermentation)\\b|' +
         'حلال|نباتي|نباتية|ميكروبي|' +
         '清真|植物|微生物|素食|ハラール|植物性|微生物|할랄|식물성|미생물|' +
-        'helal|mikrobiyal|bitkisel',
+        'helal|mikrobiyal|bitkisel|' +
+        'হালাল|মাইক্রোবিয়াল|উদ্ভিজ্জ|উদ্ভিজ|অণুজীব|ছত্রাক|গাঁজন',
       reason:
         'Whey is the liquid left after cheese-making. If animal rennet was used, its status is doubtful; whey made with microbial or vegetable rennet is generally accepted.',
       advice:
@@ -823,13 +908,14 @@
       code: 'E322',
       level: 'check',
       group: 'Emulsifiers & fats',
-      aliases: ['E322', 'lecithin', 'soya lecithin', 'soy lecithin', 'sunflower lecithin', 'egg lecithin', 'lécithine', 'Lecithin', 'lecitina', 'lecitina di soia', 'lecytyna', 'лецитин', 'ليسيثين', '卵磷脂', 'レシチン', '레시틴', 'lesitin'],
+      aliases: ['E322', 'lecithin', 'soya lecithin', 'soy lecithin', 'sunflower lecithin', 'egg lecithin', 'lécithine', 'Lecithin', 'lecitina', 'lecitina di soia', 'lecytyna', 'лецитин', 'ليسيثين', '卵磷脂', 'レシチン', '레시틴', 'lesitin', 'লেসিথিন'],
       patterns: [
         '\\blecithin\\w*\\b',
         '\\blecitin\\w*\\b',
         '\\blecytyn\\w*\\b',
         '\\bлецитин\\w*\\b',
         '\\blesitin\\w*\\b',
+        '\\bলেসিথিন\\w*\\b',
         '\\be ?322(?: ?[ivx]+)?\\b',
         'ليسيثين|ليسيتين|ليسيثين الصويا',
         '卵磷脂',
@@ -847,7 +933,8 @@
         '大豆|黄豆|卵磷脂|向日葵|葵花|蛋黄|蛋黃|卵|植物|清真|' +
         '大豆|ひまわり|卵黄|卵|植物性|ハラール|' +
         '대두|해바라기|난황|계란|식물성|할랄|' +
-        'soya|aycicek|yumurta|bitkisel|helal|kedelai|bunga matahari|telur|nabati|halal',
+        'soya|aycicek|yumurta|bitkisel|helal|kedelai|bunga matahari|telur|nabati|halal|' +
+        'হালাল|সয়া|সোয়া|সূর্যমুখী|ডিম|উদ্ভিজ্জ|উদ্ভিজ|ভেজিটেরিয়ান',
       reason:
         'Lecithin (E322) is usually made from soy, sunflower or egg, which are halal, but it can also come from animal tissue. If the plant or egg source is named, it is not flagged.',
       advice:
@@ -973,7 +1060,7 @@
       level: 'check',
       group: 'Meat & animal derivatives',
       skipIfHalalClaim: true,
-      aliases: ['chicken', 'beef', 'lamb', 'mutton', 'veal', 'turkey', 'duck', 'poultry', 'meat', 'broth', 'stock', 'bouillon', 'gelatin-free meat', 'poulet', 'boeuf', 'Huhn', 'Rindfleisch', 'pollo', 'carne', 'manzo', 'frango', 'kip', 'kurczak', 'курица', 'говядина', 'دجاج', 'لحم', '鸡肉', '牛肉', '鶏肉', '牛肉', '닭고기', '소고기', 'tavuk', 'daging', 'ayam'],
+      aliases: ['chicken', 'beef', 'lamb', 'mutton', 'veal', 'turkey', 'duck', 'poultry', 'meat', 'broth', 'stock', 'bouillon', 'gelatin-free meat', 'poulet', 'boeuf', 'Huhn', 'Rindfleisch', 'pollo', 'carne', 'manzo', 'frango', 'kip', 'kurczak', 'курица', 'говядина', 'دجاج', 'لحم', '鸡肉', '牛肉', '鶏肉', '牛肉', '닭고기', '소고기', 'tavuk', 'daging', 'ayam', 'মুরগির মাংস', 'গরুর মাংস', 'খাসির মাংস', 'মেষের মাংস', 'মাংস'],
       patterns: [
         // English
         '\\bchickens?\\b',
@@ -1110,7 +1197,19 @@
         // Japanese
         '鶏肉|チキン|牛肉|ビーフ|羊肉|ラム肉|マトン|七面鳥|ターキー|鴨肉|アヒル|鶏ガラ|チキンブイヨン|ビーフブイヨン|コンソメ|ミート',
         // Korean
-        '닭고기|치킨|소고기|쇠고기|비프|양고기|램|칠면조|오리고기|육수|미트'
+        '닭고기|치킨|소고기|쇠고기|비프|양고기|램|칠면조|오리고기|육수|미트',
+        // Bengali
+        '\\bমুরগি\\w*\\b',
+        '\\bমুরগীর\\w*\\b',
+        '\\bচিকেন\\w*\\b',
+        '\\bগরুর মাংস\\w*\\b',
+        '\\bগোমাংস\\w*\\b',
+        '\\bগরুর চর্বি\\w*\\b',
+        '\\bখাসির মাংস\\w*\\b',
+        '\\bছাগলের মাংস\\w*\\b',
+        '\\bভেড়ার মাংস\\w*\\b',
+        '\\bমেষের মাংস\\w*\\b',
+        '\\bমাংস\\w*\\b'
       ],
       allowContext: MEAT_PLANT_CONTEXT,
       exceptions: [
@@ -1127,7 +1226,9 @@
         '\\bcarne de soja\\b',
         '\\bcarne vegetal\\b',
         '\\bcarne de coco\\b',
-        '\\bpate de tomate\\b'
+        '\\bpate de tomate\\b',
+        '\\bমুরগি\\w* ডিম\\w*\\b',
+        '\\bহাঁস\\w* ডিম\\w*\\b'
       ],
       reason:
         'Meat, poultry and meat stocks are only halal when the animal was slaughtered correctly and the product is certified. An ingredient list alone cannot confirm zabiha slaughter.',
@@ -1196,7 +1297,7 @@
       code: '',
       level: 'check',
       group: 'Emulsifiers & fats',
-      aliases: ['animal fat', 'tallow', 'suet', 'shortening', 'vegetable shortening', 'beef fat', 'lamb fat', 'chicken fat', 'duck fat', 'goose fat', 'graisse animale', 'Tierfett', 'grasa animal', 'grassi animali', 'gordura animal', 'dierlijk vet', 'tłuszcz zwierzęcy', 'животный жир', 'دهن حيواني', '动物脂肪', '動物性油脂', '動物油脂', '动物油', '牛脂', 'ヘット', '동물성 지방', 'hayvansal yağ', 'lemak hewani'],
+      aliases: ['animal fat', 'tallow', 'suet', 'shortening', 'vegetable shortening', 'beef fat', 'lamb fat', 'chicken fat', 'duck fat', 'goose fat', 'graisse animale', 'Tierfett', 'grasa animal', 'grassi animali', 'gordura animal', 'dierlijk vet', 'tłuszcz zwierzęcy', 'животный жир', 'دهن حيواني', '动物脂肪', '動物性油脂', '動物油脂', '动物油', '牛脂', 'ヘット', '동물성 지방', 'hayvansal yağ', 'lemak hewani', 'চর্বি', 'উদ্ভিজ্জ চর্বি'],
       patterns: [
         '\\banimal fats?\\b',
         '\\banimal shortening\\b',
@@ -1211,6 +1312,7 @@
         '\\bshortening\\b',
         '\\bschmalz\\b',
         '\\b\\w*schmalz\\b',
+        '\\bচর্বি\\b',
         '\\bgraisse (?:animale|de boeuf|de veau|d agneau|de mouton|de volaille|de poulet|de canard|d oie)\\b',
         '\\bgrasa (?:animal|de res|de ternera|de cordero|de pollo|de pavo|de pato|de oca)\\b',
         '\\bgrass[oi] (?:animale|di manzo|di vitello|di agnello|di pollo|di anatra|di oca)\\b',

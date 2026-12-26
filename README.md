@@ -9,7 +9,8 @@
 A private, transparent halal food checker for Muslims living where halal labels are rare.
 
 [![Live app](https://img.shields.io/badge/live-nuralamrakib.github.io%2Fhalalscan-0b6350?style=for-the-badge&logo=githubpages&logoColor=fff)](https://nuralamrakib.github.io/halalscan/)
-[![Tests](https://img.shields.io/badge/tests-36%20passing-0e7a62?style=for-the-badge&logo=nodedotjs&logoColor=fff)](tests/)
+[![Version](https://img.shields.io/badge/version-1.1.0-0a4e40?style=for-the-badge)](CHANGELOG.md)
+[![Tests](https://img.shields.io/badge/tests-38%20passing-0e7a62?style=for-the-badge&logo=nodedotjs&logoColor=fff)](tests/)
 [![Licence](https://img.shields.io/badge/licence-MIT-c59035?style=for-the-badge)](LICENSE)
 [![PWA](https://img.shields.io/badge/PWA-installable%20%2F%20offline--ready-073c32?style=for-the-badge)](manifest.webmanifest)
 
@@ -30,7 +31,8 @@ tiny ingredient list in an unfamiliar language and guessing what “E471”,
 HalalScan turns that into a **quick first check with the evidence on screen**:
 
 - Scan a barcode with your phone camera, upload a barcode photo, type the digits,
-  or paste an ingredient list offline.
+  **read an ingredient label from a photo on-device**, or paste an ingredient
+  list offline.
 - See **why** something was flagged — the exact clause on the label, why it
   matters, and what would clear it.
 - Get honest statuses: **Avoid**, **Check**, **Likely halal** or **Not enough
@@ -46,12 +48,16 @@ HalalScan turns that into a **quick first check with the evidence on screen**:
 
 <table>
   <tr>
-    <td width="58%"><a href="assets/screenshots/home-desktop.png"><img src="assets/screenshots/home-desktop.png" alt="HalalScan home page on desktop with the barcode scanner card"></a><br><sub><strong>Scan view</strong> — camera, photo upload, barcode entry and offline label paste</sub></td>
+    <td width="58%"><a href="assets/screenshots/home-desktop.png"><img src="assets/screenshots/home-desktop.png" alt="HalalScan home page on desktop with the barcode scanner card and four quick actions"></a><br><sub><strong>Scan view</strong> — camera, barcode photo, on-device label OCR, barcode entry and offline paste</sub></td>
     <td width="42%"><a href="assets/screenshots/result-haram.png"><img src="assets/screenshots/result-haram.png" alt="HalalScan result card showing a haram finding for pork gelatin"></a><br><sub><strong>Every flag explained</strong> — clause, reason and advice</sub></td>
   </tr>
   <tr>
-    <td width="58%"><a href="assets/screenshots/guide-desktop.png"><img src="assets/screenshots/guide-desktop.png" alt="HalalScan ingredient guide with search, filters and rule cards"></a><br><sub><strong>Ingredient guide</strong> — searchable rulebook with 27 rule groups</sub></td>
+    <td width="58%"><a href="assets/screenshots/guide-desktop.png"><img src="assets/screenshots/guide-desktop.png" alt="HalalScan ingredient guide with search, filters and rule cards"></a><br><sub><strong>Ingredient guide</strong> — searchable rulebook with 28 rule groups</sub></td>
     <td width="42%"><a href="assets/screenshots/mobile-result-clean.png"><img src="assets/screenshots/mobile-result-clean.png" alt="HalalScan mobile result showing Likely halal for a clean ingredient list"></a><br><sub><strong>Mobile PWA</strong> — installable, offline-capable, thumb-friendly</sub></td>
+  </tr>
+  <tr>
+    <td width="58%"><a href="assets/screenshots/ocr-review-desktop.png"><img src="assets/screenshots/ocr-review-desktop.png" alt="On-device OCR review dialog showing extracted ingredients from a label photo"></a><br><sub><strong>Label photo OCR</strong> — text read on-device, reviewed before checking</sub></td>
+    <td width="42%"><a href="assets/screenshots/mobile-ocr-dialog.png"><img src="assets/screenshots/mobile-ocr-dialog.png" alt="HalalScan mobile dialog for reading an ingredient label photo"></a><br><sub><strong>Read label</strong> — English &amp; Bengali label photos</sub></td>
   </tr>
 </table>
 
@@ -59,16 +65,17 @@ HalalScan turns that into a **quick first check with the evidence on screen**:
 
 - 📷 **On-device barcode scanning** — EAN-13, EAN-8, UPC-A, UPC-E, Code 128, Code 39 and ITF with GS1 check-digit validation. Camera frames never leave your phone.
 - 🖼️ **Upload a barcode photo** — handy on desktops or when camera permission is unavailable.
+- 🏷️ **Read an ingredient label from a photo** — on-device OCR for **English and Bengali** labels, with an editable review step before analysis. The photo never leaves your phone; first use downloads about 5–6 MB of text-reader files, then OCR works offline.
 - ⌨️ **Enter a barcode** — validated 8/12/13/14-digit input with a built-in example.
-- 📋 **Paste an ingredient label** — works fully offline and recognises labels in 15 languages.
-- 🧭 **Transparent rulebook** — 27 rule groups (3 explicit-haram, 24 source-dependent “check” groups) in [`js/rules.js`](js/rules.js).
+- 📋 **Paste an ingredient label** — works fully offline and recognises labels in **16 languages**.
+- 🧭 **Transparent rulebook** — **28 rule groups** (3 explicit-haram, 25 source-dependent “check” groups) in [`js/rules.js`](js/rules.js).
 - 🧩 **Clause-aware qualifiers** — `E471 (vegetable)` is cleared; `E471, vegetable oil` is not. `whey (microbial rennet)` is cleared; plain `whey` is checked.
 - 🧾 **Real explanations** — every flag quotes the label clause, gives the reason, advice and common foods where it hides.
 - 🌐 **Open Food Facts data** — free, keyless lookups with helpful not-found, busy, timeout, incomplete-data and offline states.
 - 🕘 **Private recent checks** — up to 24 checks saved only in your browser, with one-tap reopen and two-step clear.
 - 📲 **Installable PWA** — cached app shell, offline demo snapshots and local thumbnails; add to home screen on Android or iPhone.
 - ♿ **Thoughtful UI** — mobile-first, keyboard-accessible dialogs, reduced-motion support, no horizontal overflow at 390 px.
-- 🧪 **Tested** — 36 Node tests for the analyzer and API client, plus browser checks for scanning, uploads, errors, history and offline behaviour.
+- 🧪 **Tested** — 38 Node tests for the analyzer and API client, plus browser checks for scanning, OCR, photo uploads, errors, history and offline behaviour.
 - 🔓 **Open source** — MIT-licensed code; the rulebook is readable and open to evidence-based corrections.
 
 ## How it decides
@@ -94,9 +101,12 @@ HalalScan turns that into a **quick first check with the evidence on screen**:
   the list. A community “halal” label lifts only that generic meat check — it
   never overrides pork, blood or intoxicants, and it is shown as an unverified
   claim.
-- **The app is not an AI.** It is deterministic, inspectable pattern logic with
-  tests. AI/OCR may come later; today every answer can be traced to a rule and a
-  label clause.
+- **No AI guesswork.** Screening is deterministic, inspectable pattern logic with
+  tests. OCR (on-device Tesseract, not a generative AI) only turns a label photo
+  into editable text; you review and correct it before HalalScan checks it.
+- **Fatty-acid emulsifiers are checked too.** E470 and E473–E477 (including
+  PGPR / E476 in chocolate) are flagged unless a plant source is named in the
+  same clause.
 
 Read the full reasoning, sources and limitations in [`docs/RESEARCH.md`](docs/RESEARCH.md).
 
@@ -104,9 +114,9 @@ Read the full reasoning, sources and limitations in [`docs/RESEARCH.md`](docs/RE
 
 **Explicit haram (3):** pork/lard/pig derivatives · wine, beer & intoxicating drinks · blood & blood products.
 
-**Check / mashbooh (24):** gelatin · mono- & diglycerides (E471/E472) · glycerin (E422) · carmine (E120) · shellac (E904) · L-cysteine (E920/E921) · rennet · unspecified enzymes · pepsin · alcohol/ethanol · natural & artificial flavourings · vanilla extract/essence · whey · lecithin (E322) · stearates (E570/E572) · polysorbates (E432–E436) · sorbitan esters (E491–E495) · stearoyl lactylates (E481/E482) · meat, poultry & stocks · bacon, ham & deli meats · animal fats/tallow/shortening · collagen · bone phosphate (E542) · inosinates (E627/E631/E635).
+**Check / mashbooh (25):** gelatin · mono- & diglycerides (E471/E472) · fatty-acid emulsifiers (E470, E473–E477 incl. PGPR/E476) · glycerin (E422) · carmine (E120) · shellac (E904) · L-cysteine (E920/E921) · rennet · unspecified enzymes (incl. lipase & transglutaminase) · pepsin · alcohol/ethanol · natural & artificial flavourings · vanilla extract/essence · whey · lecithin (E322) · stearates (E570/E572) · polysorbates (E432–E436) · sorbitan esters (E491–E495) · stearoyl lactylates (E481/E482) · meat, poultry & stocks · bacon, ham & deli meats · animal fats/tallow/shortening · collagen · bone phosphate (E542) · inosinates (E627/E631/E635).
 
-Label matching is implemented for **English, French, German, Spanish, Italian, Portuguese, Dutch, Polish, Russian, Arabic, Turkish, Indonesian/Malay, Chinese, Japanese and Korean**. Non-Latin coverage is intentionally partial (key terms only).
+Label matching is implemented for **16 languages: English, French, German, Spanish, Italian, Portuguese, Dutch, Polish, Russian, Arabic, Bengali, Turkish, Indonesian/Malay, Chinese, Japanese and Korean**. Coverage beyond English is intentionally partial (key terms and common translations for each rule).
 
 ### Built-in demo snapshots
 
@@ -120,6 +130,11 @@ No pack nearby? Four real Open Food Facts snapshots (captured 26 Dec 2026) work 
 | Clean label | `3017620422003` | **Likely halal** — soy lecithin is named |
 
 Every snapshot has a **Check live data** button; it never pretends to be the current label.
+
+**Test label OCR without a pack:** open the app → **Read label** → choose a language
+and one of the bundled sample labels: [English sample](assets/demo/sample-label-eng.png)
+or [Bengali sample](assets/demo/sample-label-ben.png). The extracted text opens
+in an editable review dialog before any analysis runs.
 
 ## Quick start
 
@@ -146,10 +161,16 @@ Or simply open the hosted app: **<https://nuralamrakib.github.io/halalscan/>**
 ## Using HalalScan
 
 1. **Scan a product** — tap *Start camera*, hold the striped barcode inside the frame and keep the pack steady. On success the phone vibrates, the camera stops and the result appears.
-2. **No camera?** — tap *Upload photo* and pick a clear barcode image, or *Enter code* and type the digits under the bars.
-3. **No barcode or not in the database?** — tap *Paste label*, type the ingredients exactly as printed, and check it offline.
+2. **No camera for the barcode?** — tap *Barcode photo* and pick a clear barcode image, or *Enter code* and type the digits under the bars.
+3. **No barcode, or it isn’t in Open Food Facts?** — tap **Read label**, choose **English** or **বাংলা (Bengali)**, and pick a clear, flat photo of the ingredient list. The text is read on-device, then opens in an editable dialog for you to fix any OCR or E-number mistakes before tapping *Check ingredients*. Or tap *Paste label* and type the ingredients for a fully offline check.
 4. **Read the result** — tap each finding to see the label clause, reason and advice; expand the full ingredient list; check any community halal/vegan/vegetarian claims.
 5. **Install it** — on Android/Chrome use the browser menu → *Install app*; on iPhone/Safari use Share → *Add to Home Screen*.
+
+> **OCR tips:** flat, well-lit, in-focus and filling the frame works best. Choose
+> the language on the label — English OCR on a Bengali label will produce
+> nonsense. OCR can misread E-numbers (`E471` as `6471`); HalalScan repairs
+> known parenthesised additive codes, but always review the extracted text.
+> Label photos are never uploaded.
 
 ## Architecture
 
@@ -157,48 +178,59 @@ Or simply open the hosted app: **<https://nuralamrakib.github.io/halalscan/>**
 index.html                 Static app shell, views, dialogs, inline SVG icon sprite
 css/styles.css             Design system, responsive layout, motion preferences
 js/
-  rules.js                 27 rule groups, certifier notes, sources (audit this first)
+  rules.js                 28 rule groups, certifier notes, sources (audit this first)
   analyzer.js              Normalisation, Unicode-aware matcher, verdict builder
   off.js                   Open Food Facts client, barcode checksum, error types
   demo-products.js         Four offline snapshots (ODbL data, local thumbnails)
-  app.js                   Camera/file scanning, results, guide, history, routing
-sw.js                      Service worker: app-shell cache + offline fallback
+  app.js                   Camera/file scanning, OCR flow, results, guide, history, routing
+sw.js                      Service worker: app-shell + runtime cache (incl. OCR assets)
 manifest.webmanifest       PWA metadata, shortcuts, icons
-vendor/html5-qrcode.min.js Vendored scanner library (Apache-2.0, unmodified)
-assets/                    Fonts, icons, demo thumbnails, screenshots
+vendor/html5-qrcode.min.js Vendored barcode scanner library (Apache-2.0)
+vendor/tesseract/          Vendored OCR engine, 6 core builds, English/Bengali models
+assets/                    Fonts, icons, demo thumbnails, sample labels, screenshots
 tests/                     Node test suites (analyzer + OFF client)
 docs/                      Research notes and LinkedIn launch drafts
 tools/                     Screenshot capture helper + social-cover design
 .github/                   Pages workflow, issue forms, PR template
 ```
 
-**Data flow for a live scan:** camera/photo decodes barcode locally → GS1 check →
-one `GET https://world.openfoodfacts.org/api/v2/product/{barcode}.json` →
-ingredient text normalised → rules matched clause-by-clause → result rendered
-with escaped data → compact snapshot saved to `localStorage`. No analytics or
-server of our own is involved.
+**Data flow — barcode:** camera/photo decodes barcode locally → GS1 check → one
+`GET https://world.openfoodfacts.org/api/v2/product/{barcode}.json` → ingredient
+text normalised → rules matched clause-by-clause → result rendered with escaped
+data → compact snapshot saved to `localStorage`.
+
+**Data flow — label photo:** image resized locally on a canvas → Tesseract Web
+Worker reads text on-device → known E-number OCR slips repaired → text fills the
+editable review dialog → same deterministic analyzer runs offline. No image
+bytes leave the device and no analytics or server of our own is involved.
 
 ## Testing
 
 ```bash
 npm test
-# ✔ 36 tests passing (rulebook integrity, snapshots, multilingual rules,
-#   clause qualifiers, barcodes, API fallbacks, timeouts, aborts)
+# ✔ 38 tests passing (rulebook integrity, snapshots, multilingual rules incl.
+#   Bengali, clause qualifiers, E470/E473–E477 & enzymes, barcodes, API
+#   fallbacks, timeouts, aborts)
 ```
 
 Browser verification was done with Playwright/Chromium during development:
 desktop + 390 px mobile layouts, demo results, mocked and one real Open Food
-Facts lookup, barcode-photo upload decode, fake-camera start/stop, guide search
-and filters, history reopen/clear, dialogs, share fallback, service-worker
-offline reload and offline error states. Details are in
+Facts lookup, barcode-photo upload decode, fake-camera start/stop, **English
+and Bengali label OCR with editable review, OCR E-number repair, empty/blurry
+photo error, cancellation, and offline OCR after first use**, guide search and
+filters, history reopen/clear, dialogs, share fallback, service-worker offline
+reload and offline error states. Details are in
 [`docs/RESEARCH.md`](docs/RESEARCH.md#66-testing-and-validation).
 
 ## Privacy
 
-- **Camera and photos stay on-device.** Barcode decoding happens in your
-  browser; no image is uploaded or stored.
-- **No accounts, ads, trackers or remote scripts.** Fonts, icons, the scanner
-  library and demo images are self-hosted.
+- **Camera, barcode photos and label photos stay on-device.** Barcode decoding
+  and OCR both run in your browser; no image is uploaded or stored.
+- **No accounts, ads, trackers or remote scripts.** Fonts, icons, scanner and
+  OCR engines, OCR language models and demo images are self-hosted.
+- **OCR downloads once, then works offline.** The first label read fetches
+  about 5–6 MB of text-reader files from this site and caches them locally.
+  Photos never leave the device.
 - **One API request per live scan.** Only the barcode digits go to Open Food
   Facts. Pasting an ingredient list makes no network request.
 - **History is local.** Recent checks live in this browser’s `localStorage` and
@@ -219,10 +251,14 @@ ingredient commonly hides.
 
 ## Roadmap
 
-Planned, not yet shipped:
+**Shipped in v1.1.0:** on-device label OCR for English and Bengali, editable OCR
+review, E-number OCR repair, fatty-acid emulsifier rule (E470/E473–E477,
+including PGPR), Bengali label rules, four-tile quick actions and footer version.
 
-- On-device OCR for ingredient-label photos (for missing barcodes and missing
-  Open Food Facts entries).
+**Next — planned, not yet shipped:**
+
+- More OCR languages, automatic rotation/cropping, curved-label handling and
+  multi-photo stitching; on-device translation of foreign ingredient lists.
 - Scholar-reviewed standard profiles with cited positions rather than a vague
   strictness slider.
 - Certifier and certificate lookup (number, scope, expiry) by region.
@@ -230,6 +266,8 @@ Planned, not yet shipped:
   Food Facts.
 - More UI languages (including RTL), shareable result cards, and a larger
   labelled evaluation set.
+
+See [`CHANGELOG.md`](CHANGELOG.md) for release notes.
 
 ## Contributing & corrections
 
@@ -258,6 +296,7 @@ Built by **Nur Alam Rakib** ([@NurAlamRakib](https://github.com/NurAlamRakib)).
 
 - Product data and demo snapshots: [Open Food Facts](https://world.openfoodfacts.org/) contributors, ODbL.
 - Barcode scanning: [html5-qrcode](https://github.com/mebjas/html5-qrcode) v2.3.8, Apache-2.0 (vendored unmodified).
+- On-device OCR: [Tesseract.js](https://github.com/naptha/tesseract.js) v7.0.0 + [tesseract.js-core](https://github.com/naptha/tesseract.js-core) v7.0.0 and `tessdata_fast` English/Bengali models, Apache-2.0 (vendored).
 - Typefaces: Fraunces and Manrope, SIL OFL 1.1 (self-hosted).
 - Logo, UI icons, screenshots and social cover: original work for this project.
 
