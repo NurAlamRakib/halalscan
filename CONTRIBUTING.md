@@ -54,7 +54,7 @@ worker has cached them.
 | `js/app.js` | UI state, camera/file scanning, on-device OCR flow, history, routing, guide rendering |
 | `sw.js`, `manifest.webmanifest` | PWA offline shell/runtime cache and install metadata |
 | `vendor/html5-qrcode.min.js` | Barcode decoding library (Apache-2.0) |
-| `vendor/tesseract/` | Tesseract.js v7, core builds, English/Bengali OCR models and licences |
+| `vendor/tesseract/` | Tesseract.js v7, 6 core builds, 17 OCR language models covering 16 languages and licences |
 | `tests/analyzer.test.js`, `tests/off.test.js` | Node tests for rules and API client |
 | `docs/RESEARCH.md` | Research notes, sources and design decisions |
 | `docs/LINKEDIN_POST.md` | Launch post drafts for sharing the project |
@@ -128,14 +128,18 @@ The label rulebook and the OCR reader are separate:
 1. **Label matching** means adding keywords to rules in `js/rules.js`. Always add
    positive *and* negative tests in `tests/analyzer.test.js`.
 2. **OCR** means adding a `traineddata.gz` model under
-   `vendor/tesseract/lang/`, adding an `<option>` in `index.html#ocrLang`,
-   mapping the value in `runOcrJob` (default stays English), and updating the
-   first-use size note. Do **not** precache language models in `sw.js`; they are
-   cached at runtime on first use. Test the new language offline after one
-   online run and include the model's licence in `vendor/tesseract/`.
+   `vendor/tesseract/lang/`, adding an `<option>` in `index.html#ocrLang`, adding
+   the code and display label to `OCR_LANG_LABELS` / `OCR_E_CODES` as needed in
+   `js/app.js`, and updating the first-use size note. Non-English models are
+   loaded alongside `eng` automatically. Do **not** precache language models in
+   `sw.js`; they are cached at runtime on first use. Test the new language
+   offline after one online run, check CJK/RTL spacing in `cleanOcrText`, and
+   include the model's licence in `vendor/tesseract/README.md`.
 
 Never add OCR or analytics services that upload label photos. OCR output is
-always user-reviewed before analysis.
+always user-reviewed before analysis. Do not claim that OCR or the rulebook can
+guarantee detection of every haram ingredient; report coverage and limits
+honestly.
 
 ## Translations
 

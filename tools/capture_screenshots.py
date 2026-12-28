@@ -47,6 +47,19 @@ def main():
         page.wait_for_timeout(1100)
         page.screenshot(path=str(OUT / "ocr-result-desktop.png"))
 
+        # Chinese label OCR (Simplified Chinese + English helper model) using the bundled sample
+        page.locator("#ocrBtn").click()
+        page.wait_for_selector("#ocrDialog[open]")
+        page.locator("#ocrLang").select_option("chi_sim")
+        page.set_input_files("#ocrFileInput", str(ROOT / "assets" / "demo" / "sample-label-zh.png"))
+        page.wait_for_function("document.getElementById('ingredientsDialog').open === true", timeout=90000)
+        page.wait_for_timeout(500)
+        page.screenshot(path=str(OUT / "ocr-zh-review.png"))
+        page.locator("#ingredientsForm button[type=submit]").click()
+        page.wait_for_selector(".result-card.result--haram")
+        page.wait_for_timeout(1200)
+        page.screenshot(path=str(OUT / "ocr-zh-result.png"))
+
         # Haram snapshot (scroll result into view and wait for smooth scroll)
         page.evaluate("window.scrollTo(0, 0)")
         page.wait_for_timeout(250)

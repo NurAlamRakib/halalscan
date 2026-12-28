@@ -60,6 +60,11 @@
    */
   function normalizeText(input) {
     let s = String(input == null ? '' : input);
+    // Normalise full-width ASCII (common on Chinese/Japanese labels and OCR):
+    // Ｅ４７１ → E471, （） → (), ， → , etc.
+    s = s.replace(/[\uFF01-\uFF5E]/g, function (ch) {
+      return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0);
+    });
     s = s.toLowerCase();
     s = s
       .replace(/ı/g, 'i')

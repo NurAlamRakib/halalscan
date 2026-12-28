@@ -24,7 +24,7 @@
   'use strict';
 
   const META = {
-    version: '1.1.0',
+    version: '1.2.0',
     lastReviewed: '2026-12-26',
     disclaimer:
       'HalalScan is an educational ingredient-screening tool, not a fatwa, halal certification body, or laboratory test. Scholars and certifiers differ on some ingredients. Always verify with a trusted scholar or certifier when a ruling matters.'
@@ -127,7 +127,7 @@
       code: '',
       level: 'haram',
       group: 'Meat & animal derivatives',
-      aliases: ['pork', 'pig', 'lard', 'porcine', 'pigskin', 'lardon', 'saindoux', 'Schweinefleisch', 'Schweinegelatine', 'Schweinefett', 'Schweineschmalz', 'Schwein', 'cerdo', 'maiale', 'porco', 'varken', 'wieprzowina', 'fläsk', 'domuz', 'babi', '猪肉', 'خنزير', 'শূকরের মাংস', 'শুকরের মাংস'],
+      aliases: ['pork', 'pig', 'lard', 'porcine', 'pigskin', 'lardon', 'saindoux', 'Schweinefleisch', 'Schweinegelatine', 'Schweinefett', 'Schweineschmalz', 'Schwein', 'cerdo', 'maiale', 'porco', 'varken', 'wieprzowina', 'fläsk', 'domuz', 'babi', '猪肉', '豬肉', '猪油', '豬油', 'خنزير', 'শূকরের মাংস', 'শুকরের মাংস'],
       patterns: [
         '\\bpork(?:y|s|ed)?\\b',
         '\\bpigs?\\b',
@@ -164,7 +164,7 @@
         '\\bবরাহ\\w*\\b',
         'सूअर',
         '\\b돼지\\w*\\b',
-        '豚肉|猪肉|豬肉|イノシシ|イノブタ|ポーク',
+        '豚肉|猪|豬|イノシシ|イノブタ|ポーク',
         '\\blard\\b',
         '\\blardo\\b',
         '\\blardons\\b',
@@ -218,7 +218,7 @@
         'نبيذ',
         '\\bsarap\\b',
         'شراب',
-        '葡萄酒|红酒|紅酒|料酒|黄酒|黃酒|白酒',
+        '葡萄酒|红酒|紅酒|料酒|黄酒|黃酒|白酒|米酒|清酒|梅酒|果酒|烧酒|燒酒|绍兴酒|紹興酒|花雕酒|酒酿|酒釀|白兰地|白蘭地|威士忌|伏特加|朗姆酒|香槟|香檳',
         'ワイン',
         '와인',
         '\\bbeers?\\b',
@@ -374,7 +374,7 @@
         '\\bজেলেটিন\\w*\\b',
         '\\bجلاتين\\b',
         '\\bجيلاطين\\b',
-        '明胶|明膠|吉利丁|吉利丁片',
+        '明胶|明膠|吉利丁|吉利丁片|骨胶|骨膠',
         'ゼラチン',
         '젤라틴',
         'জেলাটিন',
@@ -426,7 +426,7 @@
         '\\bdigliceridos?\\b',
         '\\bmono und diglycerid\\w*\\b',
         '\\bmono en diglycerid\\w*\\b',
-        '单双甘油脂肪酸酯|单，双甘油脂肪酸酯|单双甘油酯|單雙甘油脂肪酸酯'
+        '单,?双甘油脂肪酸酯|单双甘油酯|單,?雙甘油脂肪酸酯|單雙甘油酯|脂肪酸单甘油酯|脂肪酸單甘油酯'
       ],
       allowContext: PLANT_CONTEXT,
       reason:
@@ -472,7 +472,8 @@
         '\\bpolirricinoleato de poliglicerol\\b',
         '\\bsucrose-esters?\\b',
         '\\bpolyglycerol-esters?\\b',
-        '\\bpolyglycerolpolyricinoleaat\\b'
+        '\\bpolyglycerolpolyricinoleaat\\b',
+        '聚甘油聚蓖麻醇酸酯|聚甘油脂肪酸酯|蔗糖脂肪酸酯|丙二醇脂肪酸酯|脂肪酸盐|脂肪酸鈣|脂肪酸钙'
       ],
       allowContext: PLANT_CONTEXT,
       reason:
@@ -500,7 +501,8 @@
         '\\bgliserin\\w*\\b',
         '\\be ?422\\b',
         'غليسرين|جليسرين|جلسرين|غليسيرول|جليسيرول|غليسرول',
-        '甘油',
+        '丙三醇',
+        '(?<![单雙双聚])甘油(?!脂肪酸酯|酯|二酯|三酯|单酯|双酯|硬脂酸酯|油酸酯|月桂酸酯)',
         'グリセリン',
         '글리세린',
         '글리세롤'
@@ -546,7 +548,7 @@
         '\\bকোচিনিয়াল\\w*\\b',
         '\\bকচিনিল\\w*\\b',
         'قرمز|كوشينيل|كارمين|کوشینیل|کارمین',
-        '胭脂虫红|胭脂蟲紅|洋红|洋紅',
+        '胭脂虫红|胭脂蟲紅|胭脂虫提取物|胭脂蟲提取物|洋红|洋紅',
         'コチニール|カルミン',
         '코치닐|카민',
         '\\bkirmiz\\w*\\b'
@@ -625,11 +627,11 @@
     },
     {
       id: 'rennet',
-      name: 'Rennet (cheese enzyme)',
+      name: 'Rennet, cheese & casein',
       code: '',
       level: 'check',
       group: 'Dough conditioners & enzymes',
-      aliases: ['rennet', 'animal rennet', 'microbial rennet', 'vegetable rennet', 'chymosin', 'présure', 'Lab', 'cuajo', 'caglio', 'coalho', 'stremsel', 'quimosina', 'сычужный фермент', 'منفحة', '凝乳酶', 'レンネット', '레넷', 'রেনেট', 'রেনিন'],
+      aliases: ['rennet', 'animal rennet', 'microbial rennet', 'vegetable rennet', 'chymosin', 'présure', 'Lab', 'cuajo', 'caglio', 'coalho', 'stremsel', 'quimosina', 'сычужный фермент', 'منفحة', '凝乳酶', 'レンネット', '레넷', 'রেনেট', 'রেনিন', 'cheese', 'casein', 'caseinate', 'fromage', 'Käse', 'queso', 'formaggio', 'queijo', 'kaas', 'ser', 'сыр', 'جبن', 'পনির', 'চিজ', 'peynir', 'keju', '奶酪', '干酪', '芝士', '起司', '乳酪', '酪蛋白', 'チーズ', '치즈'],
       patterns: [
         '\\brennet\\w*\\b',
         '\\bpresure\\b',
@@ -640,26 +642,42 @@
         '\\bchymosin\\b',
         '\\bquimosina\\b',
         '\\bchimosina\\b',
+        '\\bcheeses?\\b',
+        '\\bcaseins?\\b',
+        '\\bcaseinates?\\b',
+        '\\bfromages?\\b',
+        '\\bkase\\w*\\b',
+        '\\bquesos?\\b',
+        '\\bformagg\\w*\\b',
+        '\\bqueijos?\\b',
+        '\\bkaas\\w*\\b',
+        '\\bsery?\\b',
+        '\\bсыр\\w*\\b',
+        '\\bpeynir\\w*\\b',
+        '\\bkeju\\w*\\b',
         '\\blab\\b',
         '\\btierlab\\b',
         '\\bরেনেট\\w*\\b',
         '\\bরেনিন\\w*\\b',
+        '\\bপনির\\w*\\b',
+        '\\bচিজ\\w*\\b',
         '\\bсычужн\\w* фермент\\w*\\b',
         '\\bреннин\\b',
         '\\bреннет\\b',
         '\\bpeynir mayasi\\b',
         '\\bmaya\\b',
-        'منفحة|إنفحة|انفحة|منفحه',
-        '凝乳酶',
-        'レンネット',
-        '레넷'
+        'منفحة|إنفحة|انفحة|منفحه|جبن',
+        '凝乳酶|奶酪|乾酪|干酪|芝士|起司|乳酪|酪蛋白|酪蛋白酸钠|酪蛋白酸钙|干酪素|乾酪素',
+        'レンネット|チーズ|カゼイン',
+        '레넷|치즈|카제인'
       ],
       allowContext: FERMENTATION_CONTEXT,
+      exceptions: ['\\bcheese cultures?\\b'],
       reason:
-        'Rennet is used to set cheese and is traditionally taken from the stomach of a calf, lamb or kid. It is only halal if it comes from a properly slaughtered animal, or if microbial or vegetable rennet is used.',
+        'Rennet is used to set cheese and is traditionally taken from the stomach of a calf, lamb or kid. Cheese, casein and caseinate may depend on that rennet; they are only halal if it comes from a properly slaughtered animal or is microbial/vegetable.',
       advice:
         'Look for “microbial rennet”, “vegetable rennet” or a trusted halal certificate.',
-      foundIn: 'Cheese, whey, some yogurts, desserts and rennet casein.'
+      foundIn: 'Cheese, processed cheese, casein/caseinates, whey, some yogurts and desserts.'
     },
     {
       id: 'enzymes',
@@ -689,6 +707,7 @@
         '효소'
       ],
       allowContext: FERMENTATION_CONTEXT,
+      exceptions: ['木瓜蛋白酶|木瓜酵素|菠萝蛋白酶|菠蘿蛋白酶|鳳梨蛋白酶|凤梨蛋白酶|无花果蛋白酶|無花果蛋白酶|生姜蛋白酶|薑蛋白酶'],
       reason:
         'Enzymes are used in bread, cheese, juice and many processed foods. They can be plant or microbial, or animal-derived (sometimes from pigs); a generic “enzymes” label does not tell you which.',
       advice:
@@ -1188,12 +1207,13 @@
         '\\bkaldu\\b',
         // Chinese
         '鸡肉|雞肉|鸡胸|雞胸|鸡汤|雞湯|鸡精|雞精|鸡粉|雞粉|鸡油|雞油',
-        '牛肉|牛油|牛骨|牛脂',
+        '牛肉|牛骨|牛脂',
         '羊肉|羊油|羊骨',
         '鸭肉|鴨肉|鸭油|鴨油',
         '火鸡肉|火雞肉|火鸡',
         '肉汤|肉湯|肉汁|肉松|肉鬆|肉丸|肉干|肉乾|肉排|肉酱|肉醬|肉肠|肉腸|肉骨',
         '高汤|高湯|上汤|上湯|浓汤宝|濃湯寶',
+        '水解动物蛋白|水解動物蛋白|动物蛋白|動物蛋白',
         // Japanese
         '鶏肉|チキン|牛肉|ビーフ|羊肉|ラム肉|マトン|七面鳥|ターキー|鴨肉|アヒル|鶏ガラ|チキンブイヨン|ビーフブイヨン|コンソメ|ミート',
         // Korean
@@ -1331,11 +1351,12 @@
         '\\blemak hewani\\b',
         '\\bminyak hewani\\b',
         'دهن حيواني|شحم حيواني|دهن بقري|دهن غنمي|دهن الدجاج|دهن البط',
-        '动物脂肪|動物脂肪|动物油|動物油|牛脂|羊脂|猪油|豬油|鸡油|雞油|鸭油|鴨油|鹅油|鵝油|起酥油',
+        '动物脂肪|動物脂肪|动物油|動物油|牛脂|羊脂|猪油|豬油|牛油|鸡油|雞油|鸭油|鴨油|鹅油|鵝油|起酥油',
         'ヘット|動物性油脂|動物油脂|牛脂|ラード|ショートニング',
         '동물성 지방|동물성 유지|우지|라드|쇼트닝'
       ],
       allowContext: PLANT_CONTEXT,
+      exceptions: ['牛油果'],
       reason:
         'Shortening, tallow and animal fats may come from beef, lamb, poultry or pigs. They are only halal if from properly slaughtered animals, while vegetable shortening is fine. The label should name the source.',
       advice:

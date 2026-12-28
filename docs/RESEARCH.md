@@ -1,6 +1,6 @@
 # HalalScan research notes
 
-**Researched and written:** 26 December 2026 · **Updated for v1.1.0:** 26 December 2026  
+**Researched and written:** 26 December 2026 · **Updated for v1.1.0:** 26 December 2026 · **Updated for v1.2.0:** 28 December 2026  
 **Author:** Nur Alam Rakib ([@NurAlamRakib](https://github.com/NurAlamRakib))  
 **Live app:** <https://nuralamrakib.github.io/halalscan/>  
 **Code:** <https://github.com/NurAlamRakib/halalscan>
@@ -20,8 +20,11 @@ give a binary verdict with little visible reasoning.
 I built **HalalScan** as a deliberately small, transparent alternative:
 
 - **Phone barcode scanning in the browser** (camera processed on-device) plus
-  photo upload, manual barcode entry, **on-device OCR of label photos (English
-  and Bengali)** and offline ingredient-list pasting.
+  photo upload, manual barcode entry, **on-device OCR of label photos in all 16
+  rulebook languages (17 models, including Simplified and Traditional Chinese)**
+  and offline ingredient-list pasting. When a barcode is missing from Open Food
+  Facts — common for products sold in China — the app leads with **Read label
+  photo instead**.
 - **A public-source product lookup** through Open Food Facts (ODbL), with no API
   key and no backend.
 - **A 28-group, source-aware rulebook** (3 explicit *haram* groups, 25
@@ -62,19 +65,24 @@ vegetable or microbial source) and refuses to call a product certified halal.
 > list is clearly haram or commonly doubtful, and show me why so I can decide
 > whether to put it back.”
 
-### In scope for v1.1.0
+### In scope for v1.2.0
 
 Barcode camera scan, barcode photo upload, barcode entry, on-device OCR of
-ingredient-label photos in English and Bengali with an editable review step,
+ingredient-label photos in all 16 rulebook languages (17 Tesseract models),
+an editable review step, OCR-first fallback when a barcode is not found,
 offline ingredient pasting, labelled ingredient guide, recent checks, PWA
-installation, source citations and correction reporting.
+installation, source citations and correction reporting. Chinese label
+coverage is the deepest non-English vocabulary (pork/lard, gelatin, alcohol,
+flavouring, E-numbers, carmine, whey, cheese/casein, fats and more); cheese and
+casein are checked under the rennet rule across languages.
 
-### Explicitly out of scope for v1.1.0
+### Explicitly out of scope for v1.2.0
 
 Certification verification, laboratory testing, religious verdicts for specific
-schools of thought, OCR for languages beyond English and Bengali, automatic
-photo rotation/curvature correction, restaurant location, prayer times and
-product recommendations. (See §8 for the roadmap.)
+schools of thought, OCR for languages outside the 16-language rulebook,
+automatic photo rotation/curvature correction, foreign-label translation,
+restaurant location, prayer times and product recommendations. (See §8 for the
+roadmap.)
 
 ---
 
@@ -144,7 +152,7 @@ comparison page, HalalLens, HalalChecker, Tayib).
   not hammered with retries.
 - **Identification.** Open Food Facts asks API clients to send a descriptive
   `User-Agent`. Browser `fetch()` forbids setting that header, so the client
-  sends it on server-side/test calls (`HalalScan/1.1.0 (...)`); the frontend
+  sends it on server-side/test calls (`HalalScan/1.2.0 (...)`); the frontend
   sends only safe standard headers (`Accept: application/json`). A future
   Cloudflare Worker proxy could add a server User-Agent and shared cache.
 - **Data quality.** Ingredients are community-editable and may be stale. The app
@@ -174,8 +182,9 @@ a network connection. They are clearly labelled as snapshots and have a
 
 Product data © Open Food Facts contributors (ODbL). Thumbnails are cached
 locally only to identify the demo products. For label OCR testing, the repo
-also ships two synthetic sample labels (`assets/demo/sample-label-eng.png`,
-`sample-label-ben.png`) designed for the bundled English/Bengali OCR models.
+also ships three synthetic sample labels — `assets/demo/sample-label-eng.png`,
+`sample-label-ben.png` and `sample-label-zh.png` — for the bundled English,
+Bengali and Chinese OCR models.
 
 ---
 
@@ -218,7 +227,7 @@ Three design choices follow:
 | Carmine/cochineal, E120 | Red colour from crushed scale insects; scholars and certifiers differ | **Check** | No simple label qualifier; users follow their scholar/certifier | IFANCA guide lists carmine; DergiPark review; certifier divergence |
 | Shellac, E904, confectioner's glaze | Resin secreted by lac insects; some certify it, others advise avoiding | **Check** | No label qualifier; users follow their scholar/certifier | IFANCA guide; scholarly review in *Journal of Halal and Ethical Research* |
 | L-cysteine, E920/E921 | Dough conditioner that can come from feathers, pig bristles/human hair or fermentation | **Check** | Fermentation/microbial/plant qualifier in clause | IFANCA Shopper's Guide |
-| Rennet, chymosin, animal enzymes | Cheese-making enzyme traditionally from calf stomach; only halal if from halal-slaughtered animal or microbial/vegetable | **Check** | Microbial/vegetable/fermentation qualifier | IFANCA dairy article |
+| Rennet, cheese, casein & caseinate | Cheese-making enzyme traditionally from calf stomach; cheese, casein and caseinate inherit that source uncertainty. Only halal if from a halal-slaughtered animal or microbial/vegetable | **Check** | Microbial/vegetable/fermentation qualifier in clause, vegan/plant qualifier, or halal certificate; `cheese cultures` is not flagged by itself | IFANCA dairy article |
 | Generic “enzymes” (incl. lipase, transglutaminase) | Can be plant/microbial or animal-derived | **Check** | Microbial/plant/fungal qualifier | IFANCA Shopper's Guide; dairy article |
 | Pepsin | Digestive enzyme traditionally from pig stomachs | **Check** | Microbial/plant/vegetable qualifier | IFANCA-style enzyme concern; industry use |
 | Whey (incl. French *lactosérum*, *petit-lait*, German *Molke*) | Cheese-making by-product; doubtful if animal rennet was used. IFANCA notes most US whey uses microbial rennet, but the pack rarely says | **Check** | Microbial/vegetable rennet or halal qualifier in clause | IFANCA “Halal Dairy Ingredients” |
@@ -240,7 +249,52 @@ lecithin, MSG (E621), citric acid, ascorbic acid, carotenes, beetroot red
 milk, eggs, honey, fish, plant oils, vegetables, fruit and spices. Absence of a
 flag is not a positive certification of each ingredient's supply chain.
 
-### 5.3 Nuances that changed the implementation
+### 5.3 Chinese label terminology and edge cases (v1.2.0)
+
+Chinese was made the deepest non-English label vocabulary because the app is
+used in China, where barcodes are often missing from Open Food Facts:
+
+- **`猪` / `豬` = pig.** A single-character pattern catches pork derivatives such
+  as `猪肉` (pork), `猪油` (lard), `猪骨` (pork bone) and `猪皮` (pig skin).
+  `猪油` is therefore **haram** via the pork rule, not merely a generic fat
+  check. Plant analogues such as `素肉` / `植物肉` are excluded by plant
+  qualifiers.
+- **Gelatin:** `明胶` / `明膠` / `吉利丁` / `吉利丁片` / `骨胶` are checked.
+  Fish and plant gelling agents (`鱼胶`, `琼脂`, `果胶`) are not flagged.
+- **Mono- and diglycerides:** labels use `单，双甘油脂肪酸酯` or
+  `单,双甘油脂肪酸酯` (GB-style naming) as well as `单双甘油酯`. Patterns allow
+  the optional comma and both simplified/traditional forms. `甘油` (glycerin,
+  E422) is matched only as a standalone ingredient or `丙三醇`, never inside
+  glyceride names such as `单,双甘油脂肪酸酯` or `聚甘油脂肪酸酯` (fixed after
+  a Chinese OCR test exposed the false positive).
+- **E470 / E473–E477:** Chinese names `聚甘油聚蓖麻醇酸酯` (E476 / PGPR),
+  `聚甘油脂肪酸酯` (E475), `蔗糖脂肪酸酯` (E473) and `丙二醇脂肪酸酯` (E477)
+  are checked unless a plant source is named in the same clause.
+- **Fats:** `起酥油` (shortening) and `牛油` are checked; `牛油` can mean beef
+  tallow or butter in different regions, so it is a *check*, and `牛油果`
+  (avocado) is explicitly excluded. `植物油` or `起酥油（植物油）` clears the
+  check; `植物油、起酥油` does not, because the comma starts a new clause.
+- **Intoxicants:** `料酒`, `黄酒`, `米酒`, `清酒`, `梅酒`, `葡萄酒`, `啤酒`,
+  `白酒`, `白兰地`, `威士忌`, `伏特加`, `朗姆酒`, `香槟`, `酒酿` and similar
+  terms are flagged haram. There is deliberately **no bare `酒` pattern**, so
+  `酒石酸` (tartaric acid) is not flagged.
+- **Flavourings:** `食用香精`, `香精` and `香料` are checked. `香辛料` (spices)
+  and `香兰素` (vanillin) are not flagged.
+- **Carmine vs Ponceau 4R:** `胭脂虫红` / `胭脂蟲紅` (cochineal/carmine, E120)
+  is checked. `胭脂红` (without `虫`) is Ponceau 4R (E124), a different synthetic
+  azo dye, and is **not** flagged by the carmine rule.
+- **Cheese and casein:** `奶酪`, `干酪`, `芝士`, `起司`, `乳酪`, `酪蛋白`,
+  `干酪素`, `酪蛋白酸钠` and `酪蛋白酸钙` are checked for rennet; a same-clause
+  `微生物` / `植物` qualifier or halal certificate clears the check.
+- **Enzymes:** `酶制剂`, `蛋白酶`, `淀粉酶` and `脂肪酶` are checked, while
+  plant enzymes such as `木瓜蛋白酶` (papain) and `菠萝蛋白酶` (bromelain) are
+  excluded before matching.
+- **Meat and animal protein:** `鸡肉`, `牛肉`, `羊肉`, `鸭肉`, `火鸡肉`,
+  `肉汤`, `肉松`, `水解动物蛋白` and similar terms are checked for halal
+  slaughter unless a halal label claim applies; generic single-character `肉`
+  is not matched (so `肉桂` cinnamon and `果肉` fruit pulp are safe).
+
+### 5.4 Nuances that changed the implementation
 
 - **E441/INS 428.** Gelatin is treated as a food ingredient rather than a
   colour/emulsifier additive on modern EU labels, so packs usually say
@@ -276,7 +330,7 @@ flag is not a positive certification of each ingredient's supply chain.
   claim is present. That claim is shown as **community data, not a verified
   certificate**, and it never overrides pork, blood or intoxicants.
 
-### 5.4 Halal certifier landscape
+### 5.5 Halal certifier landscape
 
 Certification is not one global standard. Recognition varies by country,
 school of thought and product scope. HalalScan therefore lists certifiers as
@@ -296,7 +350,7 @@ orientation, not endorsement:
 
 Users are told to verify the **certificate number, expiry date and scope** on
 the certifier's own directory. The app does **not** recognise logos from a
-product photo in v1.1.0.
+product photo in v1.2.0.
 
 ---
 
@@ -311,13 +365,14 @@ product photo in v1.1.0.
 - Camera scanning, photo decoding and pasted-label checking all run locally;
   Open Food Facts is contacted directly only for live barcode lookups.
 - No build step: plain HTML, CSS and JavaScript plus two vendored libraries
-  (`html5-qrcode` and `tesseract.js`, both Apache-2.0; the OCR worker/core/model
-  files load lazily on first use) and self-hosted fonts (SIL OFL). This keeps
-  the project inspectable and contribution-friendly.
+  (`html5-qrcode` and `tesseract.js`, both Apache-2.0; 6 OCR core builds and 17
+  language models load lazily on first use) and self-hosted fonts (SIL OFL).
+  This keeps the project inspectable and contribution-friendly.
 
 ### 6.2 Analyzer design
 
-1. **Normalise** (`analyzer.normalizeText`): lowercase, fold characters such as
+1. **Normalise** (`analyzer.normalizeText`): convert full-width ASCII
+   (`Ｅ４７６（植物油）` → `E476(植物油)`), lowercase, fold characters such as
    `ß→ss`, `ø→o`, `ł→l`, strip Latin combining marks and Arabic harakat, map
    Arabic/Bengali/CJK punctuation, convert decimal commas, remove apostrophes,
    turn hyphens/slashes/`&` into spaces/`and`, recompose Hangul and kana with NFC.
@@ -344,13 +399,19 @@ product photo in v1.1.0.
 
 **16 languages:** English, French, German, Spanish, Italian, Portuguese, Dutch,
 Polish, Russian (and Ukrainian where shared terms apply), Arabic, **Bengali**,
-Turkish, Indonesian/Malay, Chinese, Japanese and Korean. **Coverage is
-intentionally partial beyond English:** key terms for pork, gelatin, alcohol,
-carmine, enzymes, flavours, meats, whey, lecithin and related rule families are
-included, but this is not a full translation of every rule.
+Turkish, Indonesian/Malay, **Chinese (Simplified and Traditional)**, Japanese
+and Korean. **Coverage is intentionally partial beyond English:** core terms
+for pork, gelatin, alcohol, carmine, enzymes, flavours, meats, whey, lecithin
+and related rule families exist in every listed language, but this is not a
+complete translation of every rule. **Chinese is the deepest non-English
+vocabulary** (see §5.3), followed by extra Bengali, French, German, Spanish and
+other European coverage for the highest-risk ingredients.
 
-On-device **OCR** is currently available for **English (`eng`) and Bengali
-(`ben`)** only. Typed/pasted ingredients use the full 16-language rulebook.
+On-device **OCR** is available for **every rulebook language — 17 Tesseract
+models** (`eng`, `chi_sim`, `chi_tra`, `ben`, `ara`, `fra`, `deu`, `spa`, `ita`,
+`por`, `nld`, `pol`, `rus`, `tur`, `ind`, `jpn`, `kor`). Non-English selections
+load English alongside the chosen model so E-numbers and Latin text are still
+recognised. Typed/pasted ingredients use the same 16-language rulebook.
 
 ### 6.4 Barcode handling
 
@@ -371,9 +432,9 @@ On-device **OCR** is currently available for **English (`eng`) and Bengali
 - Camera frames, barcode photos and OCR label photos are processed in-page (a
   Web Worker for OCR). No image is uploaded or persisted.
 - No analytics, advertising SDK, cookies, accounts or remote scripts. Fonts, the
-  scanner library and OCR assets are served locally. After the first OCR use,
-  the selected worker/core/language files are cached by the service worker for
-  offline reuse.
+  scanner library and OCR assets are served locally. After the first OCR use in
+  a language, the selected core build, language model and English helper model
+  are cached by the service worker for offline reuse.
 - Only the barcode digits go to Open Food Facts on a live lookup. Pasting
   ingredients and OCR make no Open Food Facts request.
 - History (up to 24 product or manual checks) is stored only in `localStorage`
@@ -385,12 +446,13 @@ On-device **OCR** is currently available for **English (`eng`) and Bengali
 
 ### 6.6 Testing and validation
 
-- **Unit tests:** `node --test tests/analyzer.test.js tests/off.test.js` — 38
-  tests covering rulebook integrity, normalisation, all four demo snapshots,
-  each rule family (including fatty-acid emulsifiers E470/E473–E477 and
-  lipase/transglutaminase), many languages including a full Bengali label
-  scenario, false-positive guards, barcode checksums, API fallback and error
-  classification.
+- **Unit tests:** `node --test tests/analyzer.test.js tests/off.test.js` — 40
+  tests covering rulebook integrity, normalisation (including full-width
+  characters), all four demo snapshots, each rule family (including fatty-acid
+  emulsifiers E470/E473–E477, lipase/transglutaminase, cheese/casein rennet
+  checks), many languages including full Bengali and Chinese label scenarios,
+  Chinese false-positive guards (`甘油` inside glycerides, `牛油果`, plant
+  enzymes, `酒石酸`), barcode checksums, API fallback and error classification.
 - **Browser checks (Playwright, Chromium):**
   - desktop and 390 px mobile layouts, no horizontal overflow;
   - demo scanning for all four snapshots;
@@ -400,43 +462,65 @@ On-device **OCR** is currently available for **English (`eng`) and Bengali
   - fake-camera session start/stop;
   - barcode validation errors, not-found, rate-limited and incomplete-product
     states;
-  - **label OCR (English and Bengali): file-chooser flow, editable review
-    dialog, known E-number repair (`(6471)`→`(E471)`), blank-photo error,
-    cancellation while running, and offline OCR after a first online run**;
+  - **label OCR across languages: 17-option selector; English, Bengali, French
+    and Simplified Chinese label images; non-English modes loading English as a
+    helper; editable review dialog; CJK spacing cleanup and full-width
+    normalisation; known E-number repair (`(6471)`→`(E471)`); blank-photo
+    error; cancellation while running; offline OCR after a first online run**;
+    Chinese sample result confirmed `猪油` → haram plus six check findings with
+    no `甘油` false positive;
+  - barcode-not-found state leading to **Read label photo instead**, and the
+    incomplete-product state offering OCR;
   - manual label analysis, search/filter in the guide, history reopen and
     two-step clear, share fallback to clipboard;
   - service worker activation, app-shell precache, runtime caching of only the
-    chosen OCR core build plus requested languages, offline reload and offline
-    demo scan, plus an offline live-lookup failure message.
+    chosen OCR core build plus selected/helper language models, offline reload
+    and offline demo scan, plus an offline live-lookup failure message.
 - **Not done:** laboratory verification, large-scale accuracy benchmarking
   against labelled packs, formal usability testing with shoppers, OCR accuracy
   measurement on real curved packaging, or review by a panel of scholars. These
   are the most important next validations.
 
-### 6.7 On-device label OCR (v1.1.0)
+### 6.7 On-device label OCR (v1.2.0)
 
 - **Engine:** Tesseract.js v7.0.0 with tesseract.js-core v7.0.0. Six WASM core
-  builds and two `tessdata_fast` models (`eng` ≈1.9 MB gz, `ben` ≈0.55 MB gz)
-  are bundled under `vendor/tesseract/`. The app shell precaches only
-  `tesseract.min.js`; the worker, one browser-selected core build (~3.7 MB) and
-  the chosen language model are fetched on first OCR use (~5–6 MB total) and
-  then cached at runtime for offline reuse.
-- **Flow:** *Read label* → choose language → select/take a photo → image drawn
-  to a local canvas (downscaled to max 2200 px) → Tesseract Web Worker →
-  extracted text cleaned → opens the normal ingredient dialog prefilled, with
-  a clear “correct OCR mistakes” hint. Analysis only runs after the user taps
-  *Check ingredients*.
+  builds and 17 `tessdata_fast` models are bundled under `vendor/tesseract/`:
+  `eng`, `chi_sim`, `chi_tra`, `ben`, `ara`, `fra`, `deu`, `spa`, `ita`, `por`,
+  `nld`, `pol`, `rus`, `tur`, `ind`, `jpn`, `kor` (covering all 16 rulebook
+  languages; Chinese has separate Simplified and Traditional models). The app
+  shell precaches only `tesseract.min.js`; the worker, one browser-selected core
+  build (~3.7–4.5 MB), the selected language model and — for non-English
+  selections — the English helper model are fetched on first OCR use in that
+  language (~6–10 MB total) and then cached at runtime for offline reuse.
+- **Flow:** *Read label* → choose one of 16 languages (17 options) → select/take
+  a photo → image drawn to a local canvas (downscaled to max 2200 px) →
+  Tesseract Web Worker → extracted text cleaned → opens the normal ingredient
+  dialog prefilled, with a clear “correct OCR mistakes” hint. Analysis only runs
+  after the user taps *Check ingredients*. Non-English selections load English
+  alongside the chosen language so E-numbers and Latin text are recognised.
 - **Cancellation/errors:** closing the dialog terminates the worker; empty or
-  unreadable images get a friendly retry message; unsupported/HEIC files get a
-  conversion hint. The UI reports phase-based progress.
-- **E-number repair:** Bengali OCR in testing sometimes read a leading `E` as
+  unreadable images get a friendly retry message naming the selected language;
+  unsupported/HEIC files get a conversion hint. The UI reports phase-based
+  progress.
+- **CJK and full-width cleanup:** OCR frequently inserts spaces between Chinese,
+  Japanese or Korean characters. `cleanOcrText` collapses whitespace between CJK
+  characters/punctuation (`猪 肉` → `猪肉`), so Chinese patterns match. Full-width
+  ASCII (`Ｅ４７６（植物油）`) is converted to ASCII before E-code repair and
+  analysis.
+- **E-number repair:** Bengali and Chinese OCR sometimes read a leading `E` as
   `6` (e.g. `(6471)`, `(6120)`). A deliberately narrow cleanup rewrites only
   parenthesised codes whose digits match a known additive code in our rulebook
   (e.g. `(6471)` → `(E471)`), leaving arbitrary numbers untouched.
-- **Languages:** English and Bengali only in v1.1.0. More models, automatic
-  cropping/rotation and foreign-label translation remain future work.
+- **Barcode-not-found fallback:** because Open Food Facts coverage is limited
+  for many products sold in China, the not-found and incomplete-product states
+  make **Read label photo instead** the primary action and explain the OCR
+  options.
+- **Languages:** all 16 rulebook languages in v1.2.0. Rule depth varies —
+  Chinese is the deepest non-English vocabulary; other languages have core
+  rules and partial terminology. Automatic cropping/rotation and foreign-label
+  translation remain future work.
 - **Privacy:** OCR runs locally in a Web Worker; photos are never uploaded or
-  stored. The language models are self-hosted, so no third-party OCR service is
+  stored. All language models are self-hosted, so no third-party OCR service is
   contacted.
 
 ---
@@ -467,12 +551,20 @@ On-device **OCR** is currently available for **English (`eng`) and Bengali
 8. **Regulatory and brand risk.** Certifier recognition changes; names and
    standards must be kept current. Demo product images belong to their brand
    owners and are used only to identify the demo products.
-9. **OCR is assistive, not magic.** v1.1.0 reads only English and Bengali label
-   photos. Real-world PET labels can be curved, glossy, small-print or poorly
-   lit; OCR will misread words and E-numbers. The app always inserts extracted
-   text into an editable review dialog before checking, but users must compare
-   it with the pack. OCR images stay on-device; the first use needs a ~5–6 MB
-   download unless already cached.
+9. **OCR is assistive, not magic.** v1.2.0 reads label photos with 17 models
+   covering all 16 rulebook languages, but real-world PET labels can be curved,
+   glossy, small-print or poorly lit; OCR still misreads words and E-numbers,
+   and choosing the wrong language produces nonsense. Rule depth also varies:
+   Chinese is the deepest non-English vocabulary; other languages mostly cover
+   core high-risk terms rather than every rule. The app inserts extracted text
+   into an editable review dialog before checking, but users must compare it
+   with the pack. Photos stay on-device; first use in a language downloads
+   about 6–10 MB unless already cached.
+10. **No detector can guarantee “everything”.** HalalScan is a screening aid
+    built on public data and explicit rules. It cannot test the food itself and
+    cannot promise that every haram ingredient in every language, brand alias or
+    paraphrased additive will be caught. When a result matters, verify the
+    physical label, the manufacturer and a trusted certifier/scholar.
 
 ---
 
@@ -482,11 +574,12 @@ On-device **OCR** is currently available for **English (`eng`) and Bengali
    transparent profiles (e.g. a stricter or more permissive stance on insect
    derivatives, alcohol carriers and stunning) where every switch maps to a
    cited ruling. Do not reduce this to a generic “strictness slider”.
-2. **Expand on-device label OCR (shipped for English/Bengali in v1.1.0).** Add
-   more traineddata languages (with package-size budgeting), automatic
-   rotation/cropping/contrast handling, curved-label support, a labelled
-   real-world OCR benchmark, and optional local translation of foreign ingredient
-   lists — keeping the editable review-before-check step.
+2. **Deepen OCR and rule coverage beyond English/Chinese.** Models now cover
+   all 16 rulebook languages (v1.2.0). Next: automatic rotation/cropping/
+   contrast handling, curved-label support, multi-photo stitching, a labelled
+   real-world OCR benchmark, full rule translation for each OCR language (not
+   only core terms), and optional local translation of foreign labels — keeping
+   the editable review-before-check step.
 3. **Certifier registry integration.** Structured directory of certifiers,
    certificate formats, regions and scope; ideally verified certificate lookup
    later.
@@ -509,7 +602,9 @@ On-device **OCR** is currently available for **English (`eng`) and Bengali
 - Live PWA: <https://nuralamrakib.github.io/halalscan/>
 - Source code and rulebook: <https://github.com/NurAlamRakib/halalscan>
 - Launch copy for LinkedIn: [`docs/LINKEDIN_POST.md`](LINKEDIN_POST.md)
-- Unit tests: `tests/analyzer.test.js`, `tests/off.test.js`
+- Unit tests: `tests/analyzer.test.js`, `tests/off.test.js` (40 tests)
+- Sample labels: `assets/demo/sample-label-eng.png`, `sample-label-ben.png`, `sample-label-zh.png`
+- Changelog: [`CHANGELOG.md`](../CHANGELOG.md)
 - Screenshots: `assets/screenshots/`
 
 ---
@@ -554,3 +649,4 @@ On-device **OCR** is currently available for **English (`eng`) and Bengali
 22. tesseract.js-core v7.0.0. <https://www.npmjs.com/package/tesseract.js-core/v/7.0.0>
 23. tessdata_fast — Tesseract language models (English `eng`, Bengali `ben`). <https://github.com/tesseract-ocr/tessdata_fast>
 24. FAO/WHO Codex Alimentarius GSFA Online and EU food-additives definitions for E470, E473–E477 (fatty-acid emulsifiers; sources of fatty acids/glycerol may be plant or animal). <https://www.fao.org/gsfaonline/> · <https://food.ec.europa.eu/food-safety/food-improvement-agents/additives_en>
+25. National Health Commission & State Administration for Market Regulation of China — *GB 2760-2024 National Food Safety Standard for Uses of Food Additives* (CFSA database and official PDF, via CFSA). <https://gb2760.cfsa.net.cn/> — entries used for Chinese naming: 单,双甘油脂肪酸酯 (INS 471) <https://gb2760.cfsa.net.cn/addtives/faid/28.html>, 胭脂虫红 / carmine (INS 120) <https://gb2760.cfsa.net.cn/addtives/faid/245.html>, 胭脂红 / Ponceau 4R (INS 124) <https://gb2760.cfsa.net.cn/addtives.html>.

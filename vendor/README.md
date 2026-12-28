@@ -14,6 +14,7 @@ sent to Open Food Facts.
 ## On-device OCR
 
 `vendor/tesseract/` contains Tesseract.js v7.0.0, Tesseract.js-core v7.0.0 and
-two `tessdata_fast` language models (English and Bengali) for optionally
-reading ingredient-label photos. See `tesseract/README.md` there. OCR photos
-are processed locally in a Web Worker and are never uploaded.
+17 `tessdata_fast` language models covering all 16 rulebook languages
+(including Simplified and Traditional Chinese) for optionally reading
+ingredient-label photos. See `tesseract/README.md` there. OCR photos are
+processed locally in a Web Worker and are never uploaded.

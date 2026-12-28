@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#0B5D4B">
   <meta name="color-scheme" content="light">
   <title>HalalScan — Scan food. Know what’s inside.</title>
-  <meta name="description" content="HalalScan is a free, private halal food scanner. Scan a barcode, read an ingredient label from a photo, or paste ingredients to see pork, alcohol, gelatin and doubtful E-numbers — with the reason for every flag.">
+  <meta name="description" content="HalalScan is a free, private halal food scanner. Scan a barcode, read an ingredient label photo in 16 languages including Chinese, English and Bengali, or paste ingredients to see pork, alcohol, gelatin and doubtful E-numbers — with the reason for every flag.">
   <meta property="og:title" content="HalalScan — Scan the label. Know what’s inside.">
-  <meta property="og:description" content="A private, transparent halal food scanner for Muslims living where halal labels are rare. Barcode scan, on-device label OCR, ingredient checks, and the reason behind every flag.">
+  <meta property="og:description" content="A private, transparent halal food scanner for Muslims living where halal labels are rare. Barcode scan, on-device label OCR in 16 languages, ingredient checks, and the reason behind every flag.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="HalalScan">
   <meta property="og:url" content="https://nuralamrakib.github.io/halalscan/">
@@ -443,12 +443,12 @@
             <span class="section-kicker">What’s next</span>
             <h2 id="roadmapTitle">Roadmap — built in the open.</h2>
             <ol class="roadmap-list">
-              <li><span class="roadmap-num">01</span><div><h3>Better label reading</h3><p><strong>Shipped in v1.1:</strong> on-device OCR reads English and Bengali label photos. Next: more OCR languages, automatic rotation/cropping and curved-label handling.</p></div></li>
+              <li><span class="roadmap-num">01</span><div><h3>Better label reading</h3><p><strong>Shipped in v1.2:</strong> on-device OCR now covers all 16 rulebook languages, including Simplified and Traditional Chinese. Next: automatic rotation/cropping, curved-label handling and more ingredient rules for every OCR language.</p></div></li>
               <li><span class="roadmap-num">02</span><div><h3>Certifier & certificate checks</h3><p>Structured guidance on halal marks, certificate numbers and expiry dates, region by region.</p></div></li>
               <li><span class="roadmap-num">03</span><div><h3>Community-reviewed corrections</h3><p>A transparent correction queue with evidence, so ingredient lists and rules improve with every report.</p></div></li>
               <li><span class="roadmap-num">04</span><div><h3>More languages & shareable results</h3><p>Interface translations, shareable result cards and a wider rulebook with scholar-reviewed notes.</p></div></li>
             </ol>
-            <p class="about-small-note"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg> Items marked “next” are planned, not shipped. The current release includes barcode and photo scanning, on-device English and Bengali label OCR, offline pasting and the ingredient guide.</p>
+            <p class="about-small-note"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg> Items marked “next” are planned, not shipped. The current release includes barcode and photo scanning, on-device label OCR in 16 languages, offline pasting and the ingredient guide.</p>
           </section>
         </div>
 
@@ -498,7 +498,7 @@
         </div>
       </div>
       <div class="footer-bottom">
-        <span>© <span id="year">2026</span> HalalScan <span data-bind="version">1.1.0</span> · Educational screening tool · Product data from Open Food Facts (ODbL).</span>
+        <span>© <span id="year">2026</span> HalalScan <span data-bind="version">1.2.0</span> · Educational screening tool · Product data from Open Food Facts (ODbL).</span>
         <span class="footer-ayah">“O mankind, eat from whatever is on earth [that is] lawful and good.” — Qur’an 2:168</span>
       </div>
     </div>
@@ -584,9 +584,24 @@
         <label for="ocrLang">Label language</label>
         <select id="ocrLang">
           <option value="eng">English</option>
-          <option value="ben">বাংলা (Bengali)</option>
+          <option value="chi_sim">中文（简体） — Chinese (Simplified)</option>
+          <option value="chi_tra">中文（繁體） — Chinese (Traditional)</option>
+          <option value="ben">বাংলা — Bengali</option>
+          <option value="ara">العربية — Arabic</option>
+          <option value="fra">Français — French</option>
+          <option value="deu">Deutsch — German</option>
+          <option value="spa">Español — Spanish</option>
+          <option value="ita">Italiano — Italian</option>
+          <option value="por">Português — Portuguese</option>
+          <option value="nld">Nederlands — Dutch</option>
+          <option value="pol">Polski — Polish</option>
+          <option value="rus">Русский — Russian</option>
+          <option value="tur">Türkçe — Turkish</option>
+          <option value="ind">Bahasa Indonesia — Indonesian</option>
+          <option value="jpn">日本語 — Japanese</option>
+          <option value="kor">한국어 — Korean</option>
         </select>
-        <p class="field-hint">English gives the most accurate OCR. Always check the extracted text and E-numbers — OCR can misread them.</p>
+        <p class="field-hint">Pick the language printed on the pack. Non-English choices also load English for E-numbers and Latin text. Always review the extracted text — OCR can misread words and codes.</p>
       </div>
       <input type="file" id="ocrFileInput" accept="image/*" hidden>
       <div class="ocr-drop">
@@ -606,7 +621,7 @@
       </div>
       <div class="ocr-preview" id="ocrPreview" hidden><img id="ocrPreviewImg" alt="Preview of the ingredient label photo"></div>
       <p class="field-error" id="ocrError" role="alert" hidden></p>
-      <p class="ocr-foot"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg> <span>First use downloads about 5–6 MB of text-reader files; after that OCR runs offline in your browser.</span></p>
+      <p class="ocr-foot"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg> <span>First use downloads the text reader and selected language data (about 6–10 MB); after that OCR runs offline in your browser.</span></p>
       <div class="sheet-actions">
         <button class="btn btn-ghost" type="button" data-close-dialog="ocrDialog">Cancel</button>
       </div>

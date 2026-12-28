@@ -4,6 +4,61 @@ All notable changes to HalalScan are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 semantic versioning.
 
+## [1.2.0] — 2026-12-28
+
+### Added
+
+- **OCR expanded from 2 to 17 language models, covering all 16 rulebook
+  languages:** English, Chinese (Simplified), Chinese (Traditional), Bengali,
+  Arabic, French, German, Spanish, Italian, Portuguese, Dutch, Polish, Russian,
+  Turkish, Indonesian, Japanese and Korean. Non-English choices automatically
+  load English alongside the chosen language so E-numbers and Latin text are
+  still recognised.
+- **Stronger Chinese label rules:**
+  - single-character `猪` / `豬` catches pork derivatives such as `猪肉`,
+    `猪油`, `猪骨` and `猪皮` as **haram** (previously `猪油` could be only a
+    generic fat check);
+  - more intoxicants (`米酒`, `清酒`, `梅酒`, `白兰地`, `威士忌`, `伏特加`,
+    `香槟`, `酒酿`, etc.) while keeping `酒石酸` (tartaric acid) unflagged;
+  - E470/E473–E477 Chinese names (`聚甘油聚蓖麻醇酸酯`, `聚甘油脂肪酸酯`,
+    `蔗糖脂肪酸酯`, `丙二醇脂肪酸酯`);
+  - more Chinese names for glycerin (`丙三醇`), cheese/casein (`奶酪`, `干酪`,
+    `芝士`, `起司`, `乳酪`, `酪蛋白`) and animal fats (`牛油` with a `牛油果`
+    avocado exception);
+  - Chinese plant-enzyme exceptions (`木瓜蛋白酶`, `菠萝蛋白酶`, etc.) and
+    `水解动物蛋白` as a meat check;
+  - punctuation-tolerant `单，双甘油脂肪酸酯` / `单,双甘油脂肪酸酯` matching.
+- **Cheese, casein and caseinate** now fall under the rennet rule with a
+  clause-level check for a stated microbial/vegetable source across English,
+  French, German, Spanish, Italian, Portuguese, Dutch, Polish, Russian, Arabic,
+  Bengali, Turkish, Indonesian, Chinese, Japanese and Korean. `cheese cultures`
+  and vegan cheese are not flagged.
+- **Barcode-not-found flow now leads with OCR:** “Read label photo instead”
+  is the primary action and explains that Open Food Facts coverage is limited
+  for many products sold in China. Incomplete-product cards also lead to OCR.
+- **CJK-aware OCR cleanup:** OCR-inserted spaces between Chinese/Japanese/Korean
+  characters are collapsed (`猪 肉` → `猪肉`), and full-width ASCII characters
+  (`Ｅ４７６（植物油）`) are normalised before checking.
+- Bundled `sample-label-zh.png`, Chinese OCR screenshots and updated social
+  copy.
+
+### Changed
+
+- Rennet rule renamed **“Rennet, cheese & casein”** with the expanded patterns
+  and a `cheese cultures` exception.
+- `normalizeText` converts full-width ASCII forms to ASCII, improving Chinese
+  and Japanese labels.
+- Service-worker cache and metadata bumped to `1.2.0`; tests increased to 40.
+
+### Fixed
+
+- `甘油` (glycerin) no longer false-flags inside `单,双甘油脂肪酸酯`,
+  `聚甘油脂肪酸酯` and related glyceride names; free `甘油` / `丙三醇` is still
+  checked.
+- `牛油果` (avocado) is no longer mistaken for `牛油` (animal fat/butter).
+- Chinese `木瓜蛋白酶` (papain) and similar plant enzymes are no longer flagged
+  as unspecified enzymes.
+
 ## [1.1.0] — 2026-12-26
 
 ### Added

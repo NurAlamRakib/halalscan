@@ -23,9 +23,9 @@ Everything below is ready to copy. The live link is:
 > It’s a free, private, installable web app (PWA) that lets you:
 > 📷 Scan a product barcode with your phone camera
 > 🖼️ Upload a barcode photo or type the code
-> 🏷️ Photograph the ingredient list — on-device OCR reads English and Bengali labels, then lets you correct the text before checking
+> 🏷️ Photograph the ingredient list — on-device OCR reads labels in 16 languages, including Chinese (Simplified & Traditional), English, Bengali, Arabic, French, German, Spanish, Japanese and Korean, then lets you correct the text before checking
 > 📋 Or paste an ingredient list offline
-> 🌍 Check labels written in 16 languages, including English, Arabic, Bengali, French, German, Spanish, Turkish, Chinese, Japanese and Korean
+> 🌍 Check labels written in 16 languages — and if a barcode is missing from Open Food Facts (common in China), the app now leads you straight to label-photo OCR
 > 🧾 See the exact label clause, why it matters, and what would clear it
 >
 > What makes it different is what it refuses to do:
@@ -35,21 +35,21 @@ Everything below is ready to copy. The live link is:
 > ✅ When nothing in its 28 rule groups is triggered, it says **“No flagged ingredients”**, never “guaranteed halal”.
 > 🔒 Camera frames and label photos never leave your phone. No accounts, no ads, no analytics. Live lookups send only the barcode digits to Open Food Facts.
 >
-> I also kept the research honest: the rulebook is open source, every flag has a reason, and 38 automated tests check the logic, edge cases and four real product snapshots. The new label OCR is tested for English and Bengali, repairs known E-number misreads like `(6471)` → `(E471)`, and works offline after first use.
+> I also kept the research honest: the rulebook is open source, every flag has a reason, and 40 automated tests check the logic, edge cases and four real product snapshots. The OCR is tested across English, Bengali, French and Chinese labels, repairs known E-number misreads like `(6471)` → `(E471)`, and works offline after first use. On a Chinese test label, `猪油` (lard) was flagged haram and `明胶`, `食用香精`, `胭脂虫红`, `乳清粉` and `起酥油` were shown for checking.
 >
-> It is an early v1.1.0. It cannot test food in a lab, OCR can misread curved or blurry labels, Open Food Facts does not have every product, and scholars differ on some ingredients. Those limits are written into the app itself.
+> It is an early v1.2.0. **It cannot guarantee that every haram ingredient in every language is caught** — no scanner can — and it cannot test food in a lab. OCR can misread curved or blurry labels, Open Food Facts does not have every product, and scholars differ on some ingredients. Those limits are written into the app itself.
 >
 > Try it (no sign-up): **https://nuralamrakib.github.io/halalscan/**
 > Source code: **https://github.com/NurAlamRakib/halalscan**
 >
-> If you try it, please tell me one thing: a product it got wrong, an ingredient it missed, or a feature you would actually use in a supermarket. That feedback will shape v1.2.
+> If you try it, please tell me one thing: a product it got wrong, an ingredient it missed, or a feature you would actually use in a supermarket. That feedback will shape the next version.
 >
 > #HalalFood #MuslimTech #OpenSource #PWAs #JavaScript #IslamicFinance #FoodTech #BuildInPublic
 
 **Suggested image order (4-image carousel):** `assets/screenshots/og-cover.png`
-first, then `ocr-review-desktop.png`, `result-haram.png` and
-`mobile-result-clean.png`. `guide-desktop.png` and `mobile-ocr-dialog.png` are
-good second-post or comment images.
+first, then `ocr-zh-result.png`, `result-haram.png` and
+`mobile-result-clean.png`. `ocr-review-desktop.png`, `ocr-zh-review.png` and
+`mobile-ocr-dialog.png` work well as second-post or comment images.
 
 ---
 
@@ -63,10 +63,10 @@ good second-post or comment images.
 > • Vanilla HTML/CSS/JS, no framework and no build step
 > • On-device barcode decoding with html5-qrcode (camera never uploaded)
 > • Open Food Facts API v2 for ingredient data (ODbL, no API key)
-> • On-device label OCR with Tesseract.js v7 (English + Bengali), lazy-loaded and cached for offline use
+> • On-device label OCR with Tesseract.js v7 — 17 models across 16 languages (including Simplified & Traditional Chinese), lazy-loaded, English-assisted and cached for offline use
 > • A deterministic rulebook: 28 rule groups, Unicode-aware regex, clause-level qualifiers
 > • A service worker for offline app-shell, OCR assets and four bundled demo snapshots
-> • 38 Node tests + Playwright checks for mobile/desktop, camera, barcode upload, label OCR, offline mode and error states
+> • 40 Node tests + Playwright checks for mobile/desktop, camera, barcode upload, multilingual label OCR, offline mode and error states
 >
 > The hardest part wasn’t the scanner. It was designing rules that are cautious without being useless:
 >
@@ -75,9 +75,10 @@ good second-post or comment images.
 > → “Pork gelatin” is one haram finding, not a pork flag plus a redundant gelatin flag.
 > → “Alcohol-free vanilla extract” must not trigger the alcohol rule.
 > → A halal label claim on Open Food Facts is community data, not a certificate — it can lift the generic meat check, but never pork, blood or wine.
-> → Label OCR has to stay honest too: extracted text opens in an editable review step, and only known parenthesised E-codes are repaired (e.g. `(6471)` → `(E471)`).
+> → Label OCR has to stay honest too: extracted text opens in an editable review step, spaces inside Chinese OCR (`猪 肉`) are cleaned to `猪肉`, and only known parenthesised E-codes are repaired (e.g. `(6471)` → `(E471)`).
+> → A single Chinese character matters: `猪` catches `猪油` (lard) as haram, while `甘油` inside `单,双甘油脂肪酸酯` must NOT be flagged as free glycerin — a real test caught and fixed that.
 >
-> There’s no generative AI guesswork in v1.1. Every flag quotes the label clause, explains the concern and says what to do next. OCR now ships for English and Bengali; scholar-reviewed profiles remain on the roadmap.
+> There’s no generative AI guesswork in v1.2. Every flag quotes the label clause, explains the concern and says what to do next. OCR now covers all 16 rulebook languages; deeper rule vocabularies for every language and scholar-reviewed profiles remain on the roadmap.
 >
 > Try it: **https://nuralamrakib.github.io/halalscan/**
 > Code + research notes: **https://github.com/NurAlamRakib/halalscan**
@@ -93,12 +94,12 @@ good second-post or comment images.
 > I built **HalalScan** — a free, private halal food checker for Muslims living where halal labels are rare.
 >
 > 📷 Scan a barcode — or photograph the ingredient label
-> 🏷️ On-device OCR for English & Bengali labels, with a review step
+> 🏷️ On-device OCR in 16 languages, including Chinese (Simplified & Traditional), English & Bengali
 > 📋 Or paste an ingredient list offline
 > 🧾 See the label clause, why it was flagged and what to check next
 > 🔒 No account, no ads, photos stay on your device
 >
-> It’s deliberately honest: gelatin, E471, carmine and alcohol carriers get a **“Check”** — not a fake fatwa. 28 open-source rule groups, 16 label languages, installable as a PWA, 38 tests.
+> It’s deliberately honest: gelatin, E471, carmine and alcohol carriers get a **“Check”** — not a fake fatwa. 28 open-source rule groups, 16 label languages, installable as a PWA, 40 tests. If a barcode is missing (common in China), it now points you straight to label-photo OCR.
 >
 > Try it: https://nuralamrakib.github.io/halalscan/
 > Code: https://github.com/NurAlamRakib/halalscan
@@ -114,8 +115,9 @@ good second-post or comment images.
 > A few notes for anyone trying it 👇
 >
 > • Tap one of the **built-in demo snapshots** on the scan card to see all result types offline — Haribo Goldbears (haram, pork gelatin), Haribo US (check, unspecified gelatin), Twix glacé (check, E471 + whey + flavourings) and Nutella (no flagged ingredients).
-> • Tap **Read label** to try on-device OCR with the bundled [English sample label](https://nuralamrakib.github.io/halalscan/assets/demo/sample-label-eng.png) or [Bengali sample label](https://nuralamrakib.github.io/halalscan/assets/demo/sample-label-ben.png). Pick the matching language; OCR text opens in an editable review box before checking.
+> • Tap **Read label** to try on-device OCR with the bundled sample labels: [English](https://nuralamrakib.github.io/halalscan/assets/demo/sample-label-eng.png), [Bengali](https://nuralamrakib.github.io/halalscan/assets/demo/sample-label-ben.png) or [Chinese (Simplified)](https://nuralamrakib.github.io/halalscan/assets/demo/sample-label-zh.png). Pick the matching language; non-English choices also load English for E-numbers. OCR text opens in an editable review box before checking.
 > • Not near a product? Tap **Paste label** and type any ingredient list — it works with no network.
+> • In China, many barcodes are missing from Open Food Facts. Use **Read label** on the ingredient photo instead; select 中文（简体）or 中文（繁體）. For best results, photograph a flat, well-lit label and review the extracted text — no scanner can guarantee catching every haram ingredient.
 > • Live barcodes come from **Open Food Facts**, a community-maintained open database. If a product is missing, you can add it there, or paste the ingredients straight into HalalScan.
 > • It is **not a fatwa or certificate**. Scholars and certifiers differ on carmine, shellac, alcohol carriers and more — those are marked “Check” with an explanation.
 > • Found a mistake? Open an issue with a photo of the label: https://github.com/NurAlamRakib/halalscan/issues
@@ -153,9 +155,12 @@ good second-post or comment images.
 
 ## Do not claim
 
-- Do not say HalalScan is AI-powered or lab-tested. v1.1.0 is deterministic
+- Do not say HalalScan is AI-powered or lab-tested. v1.2.0 is deterministic
   rule-based screening; OCR is on-device Tesseract text extraction reviewed by
   the user, not a generative verdict.
+- Do not promise that label OCR “guarantees” catching every haram ingredient in
+  every language. Say it expands coverage to 16 languages and explain the
+  review step and limits.
 - Do not claim it is “the first” or “the biggest” halal scanner; the research
   notes list established competitors.
 - Do not claim endorsements from IFANCA, JAKIM, Open Food Facts or any certifier.

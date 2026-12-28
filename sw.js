@@ -10,7 +10,7 @@
  *
  * Bump CACHE_VERSION when shipping a new release.
  */
-const CACHE_VERSION = '1.1.0';
+const CACHE_VERSION = '1.2.0';
 const CACHE_NAME = 'halalscan-shell-v' + CACHE_VERSION;
 
 const APP_SHELL = [

@@ -449,8 +449,8 @@
     const hasTags = tags.length > 0;
     const title = hasTags ? 'No full ingredient list — only additives checked' : 'No ingredient list added yet';
     const message = hasTags
-      ? 'Open Food Facts lists additive tags for this product (' + tags.join(', ') + '), but no complete ingredient list. None of those tags triggered a rule — that still is not enough to call it likely halal.'
-      : 'Open Food Facts has this product, but no ingredient list has been added yet. Paste the ingredients from the pack in your hand and HalalScan will check them offline.';
+      ? 'Open Food Facts lists additive tags for this product (' + tags.join(', ') + '), but no complete ingredient list. None of those tags triggered a rule — that still is not enough to call it likely halal. Photograph or paste the full ingredient list from the pack to check it.'
+      : 'Open Food Facts has this product, but no ingredient list has been added yet. Photograph the ingredient label and HalalScan will read it on-device, or paste the ingredients from the pack in your hand.';
     const productLine = [info.name, info.code].filter(Boolean).join(' · ');
     const html =
       '<article class="result-card result-state result-state--unknown">' +
@@ -461,11 +461,11 @@
       '<p>' + esc(message) + '</p>' +
       (productLine ? '<p class="state-small">' + esc(productLine) + '</p>' : '') +
       '<div class="state-actions">' +
-      '<button class="btn btn-primary" type="button" data-action="paste-manual" data-name="' + esc(result.productName || '') + '">' + icon('file') + 'Paste ingredients instead</button>' +
-      (info.code ? '<button class="btn btn-secondary" type="button" data-action="retry-barcode" data-code="' + esc(info.code) + '">' + icon('refresh') + 'Check live again</button>' : '') +
+      '<button class="btn btn-primary" type="button" data-action="open-ocr">' + icon('text-scan') + 'Read label photo instead</button>' +
+      '<button class="btn btn-secondary" type="button" data-action="paste-manual" data-name="' + esc(result.productName || '') + '">' + icon('file') + 'Paste ingredients</button>' +
       (info.sourceUrl ? '<a class="btn btn-ghost" href="' + esc(info.sourceUrl) + '" target="_blank" rel="noopener">' + icon('external') + 'Open on Open Food Facts</a>' : '') +
       '</div>' +
-      (info.code ? '<p class="state-small">Barcode ' + esc(info.code) + ' · You can add the missing ingredient list to Open Food Facts for everyone.</p>' : '') +
+      (info.code ? '<p class="state-small">Barcode ' + esc(info.code) + ' · Reading a label photo works on-device and offline after first use.</p>' : '') +
       '</div>' +
       '</article>';
     els.resultSection.innerHTML = html;
@@ -531,14 +531,15 @@
     if (kind === 'not_found') {
       kicker = 'Product not found';
       title = 'No match for ' + code + ' yet';
-      message = 'Open Food Facts doesn’t have a product with this barcode. You can paste the ingredients from the pack to check them offline — or add the product so everyone can scan it.';
+      message = 'Open Food Facts is community-built and doesn’t have every product — coverage is limited for many products sold in China and some other countries. Photograph the ingredient list and HalalScan will read it on-device (Chinese, English, Bengali and more), or paste the text.';
       iconName = 'search';
       iconClass = 'state-icon--neutral';
       actions =
-        '<button class="btn btn-primary" type="button" data-action="paste-manual" data-name="">' + icon('file') + 'Paste ingredients instead</button>' +
-        '<button class="btn btn-secondary" type="button" data-action="retry-barcode" data-code="' + esc(code) + '">' + icon('refresh') + 'Try again</button>' +
+        '<button class="btn btn-primary" type="button" data-action="open-ocr">' + icon('text-scan') + 'Read label photo instead</button>' +
+        '<button class="btn btn-secondary" type="button" data-action="paste-manual" data-name="">' + icon('file') + 'Paste ingredients</button>' +
+        '<button class="btn btn-ghost" type="button" data-action="retry-barcode" data-code="' + esc(code) + '">' + icon('refresh') + 'Try again</button>' +
         '<a class="btn btn-ghost" href="' + esc(OFF_ADD_URL + encodeURIComponent(code)) + '" target="_blank" rel="noopener">' + icon('external') + 'Add to Open Food Facts</a>';
-      small = 'Pasting the label works offline and takes about ten seconds.';
+      small = 'The label photo stays on your phone. For best OCR results choose the label’s language, fill the frame, and review the extracted text before checking.';
     } else if (kind === 'invalid_barcode') {
       kicker = 'Check the number';
       title = 'That barcode doesn’t look right';
@@ -992,13 +993,37 @@
     'e432', 'e433', 'e434', 'e435', 'e436'
   ]);
 
+  const OCR_LANG_LABELS = {
+    eng: 'English', chi_sim: 'Chinese (Simplified)', chi_tra: 'Chinese (Traditional)',
+    ben: 'Bengali', ara: 'Arabic', fra: 'French', deu: 'German', spa: 'Spanish',
+    ita: 'Italian', por: 'Portuguese', nld: 'Dutch', pol: 'Polish', rus: 'Russian',
+    tur: 'Turkish', ind: 'Indonesian', jpn: 'Japanese', kor: 'Korean'
+  };
+
+  // CJK scripts get spaces inserted between characters by some OCR models; collapse
+  // them so "猪 肉" becomes "猪肉" while normal Latin word spacing is preserved.
+  const OCR_CJK = '\\u3400-\\u4DBF\\u4E00-\\u9FFF\\uF900-\\uFAFF\\u3040-\\u30FF\\uAC00-\\uD7AF';
+  const OCR_CJK_PUNCT = ',;:!?()。、';
+  const OCR_CJK_SPACE_RE = new RegExp('([' + OCR_CJK + OCR_CJK_PUNCT + '])\\s+(?=[' + OCR_CJK + OCR_CJK_PUNCT + '])', 'g');
+
   function cleanOcrText(text) {
-    let s = String(text || '').replace(/\s+/g, ' ').trim();
+    // Convert full-width ASCII forms (common in Chinese/Japanese OCR) to ASCII.
+    let s = String(text || '').replace(/[\uFF01-\uFF5E]/g, function (ch) {
+      return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0);
+    });
+    s = s.replace(/\s+/g, ' ').trim();
+    // Repair known parenthesised additive codes, e.g. (6471) -> (E471).
     s = s.replace(/\(\s*[6G€£]\s*(\d{3}[a-fA-F]?)\s*\)/g, function (match, digits) {
       const code = 'e' + digits.toLowerCase();
       return OCR_E_CODES.has(code) ? '(E' + digits.toLowerCase() + ')' : match;
     });
-    return s;
+    // Collapse OCR-inserted spaces between CJK characters/punctuation.
+    let previous;
+    do {
+      previous = s;
+      s = s.replace(OCR_CJK_SPACE_RE, '$1');
+    } while (s !== previous);
+    return s.replace(/\s+/g, ' ').trim();
   }
 
   async function handleOcrFile(file) {
@@ -1022,8 +1047,11 @@
   }
 
   async function runOcrJob(file) {
-    const lang = els.ocrLang && els.ocrLang.value === 'ben' ? 'ben' : 'eng';
-    const langLabel = lang === 'ben' ? 'Bengali' : 'English';
+    const lang = els.ocrLang && OCR_LANG_LABELS[els.ocrLang.value] ? els.ocrLang.value : 'eng';
+    const langLabel = OCR_LANG_LABELS[lang];
+    // Non-English labels usually also carry E-numbers and Latin terms; load
+    // English alongside the chosen language so both are recognised.
+    const modelLangs = lang === 'eng' ? 'eng' : [lang, 'eng'];
     const job = ++state.ocrJob;
     state.ocrBusy = true;
     els.ocrChooseBtn.disabled = true;
@@ -1041,7 +1069,7 @@
       const prepared = await prepareOcrImage(file);
       if (job !== state.ocrJob) return;
       const base = new URL('./vendor/tesseract/', document.baseURI).href;
-      worker = await window.Tesseract.createWorker(lang, 1, {
+      worker = await window.Tesseract.createWorker(modelLangs, 1, {
         workerPath: base + 'worker.min.js',
         corePath: base + 'core',
         langPath: base + 'lang',
@@ -1055,7 +1083,7 @@
           else if (status.indexOf('initializing tesseract') !== -1) setOcrProgress('Starting text reader…', 25 + p * 7);
           else if (status.indexOf('loading language') !== -1) setOcrProgress('Loading ' + langLabel + ' text data…', 32 + p * 16);
           else if (status.indexOf('initializing api') !== -1) setOcrProgress('Preparing OCR…', 48 + p * 7);
-          else if (status.indexOf('recognizing text') !== -1) setOcrProgress(lang === 'ben' ? 'Reading Bengali label…' : 'Reading label text…', 55 + p * 45);
+          else if (status.indexOf('recognizing text') !== -1) setOcrProgress(lang === 'eng' ? 'Reading label text…' : 'Reading ' + langLabel + ' label…', 55 + p * 45);
         }
       });
       if (job !== state.ocrJob) {
@@ -1107,7 +1135,7 @@
       } else if (err && err.message === 'IMAGE_DECODE') {
         message = 'That image couldn’t be opened. On iPhone, choose a JPEG or screenshot instead of HEIC, or paste the ingredients.';
       } else if (err && err.message === 'OCR_EMPTY') {
-        message = 'Couldn’t read enough ' + langLabel + ' text from that photo. Fill the frame with the ingredients, use good light and hold steady — or paste them instead.';
+        message = 'Couldn’t read enough ' + langLabel + ' text from that photo. Make sure the selected language matches the label, fill the frame with the ingredients, use good light and hold steady — or paste them instead.';
       }
       showOcrError(message);
       if (window.console && console.warn) console.warn('HalalScan OCR failed:', err);
@@ -1608,6 +1636,8 @@
         openBarcodeDialog(target.getAttribute('data-code') || '');
       } else if (action === 'paste-manual') {
         openIngredientsDialog('', target.getAttribute('data-name') || '');
+      } else if (action === 'open-ocr') {
+        openOcrDialog();
       } else if (action === 'go-demo') {
         els.scannerCard.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' });
         window.setTimeout(function () {

@@ -28,8 +28,10 @@ terms.
 
 - **Files:** `vendor/tesseract/tesseract.min.js`, `worker.min.js` (tesseract.js
   v7.0.0); `vendor/tesseract/core/*.wasm.js` (tesseract.js-core v7.0.0);
-  `vendor/tesseract/lang/eng.traineddata.gz` and `ben.traineddata.gz`
-  (tessdata_fast).
+  `vendor/tesseract/lang/*.traineddata.gz` — 17 `tessdata_fast` models covering
+  English, Simplified and Traditional Chinese, Bengali, Arabic, French, German,
+  Spanish, Italian, Portuguese, Dutch, Polish, Russian, Turkish, Indonesian,
+  Japanese and Korean.
 - **Projects:** <https://github.com/naptha/tesseract.js>,
   <https://github.com/naptha/tesseract.js-core>,
   <https://github.com/tesseract-ocr/tessdata_fast>.

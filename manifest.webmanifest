@@ -2,7 +2,7 @@
   "id": "./",
   "name": "HalalScan — Halal Food Checker",
   "short_name": "HalalScan",
-  "description": "Scan a barcode, read an ingredient label from a photo on-device, or paste ingredients to check packaged food for pork, alcohol, gelatin, doubtful E-numbers and more — with the reason behind every flag.",
+  "description": "Scan a barcode, read an ingredient label photo on-device in 16 languages including Chinese, English and Bengali, or paste ingredients to check packaged food for pork, alcohol, gelatin, doubtful E-numbers and more — with the reason behind every flag.",
   "lang": "en",
   "dir": "ltr",
   "start_url": "./",

@@ -36,6 +36,8 @@ test('normalisation folds case, accents, punctuation and scripts', () => {
   assert.equal(A.normalizeText('L-cysteine / E-471'), 'l cysteine e 471');
   assert.equal(A.normalizeText('0,0 % vol'), '0.0 % vol');
   assert.equal(A.normalizeText('Желатин, Е471, сахар'), 'желатин, e471, сахар');
+  assert.equal(A.normalizeText('Ｅ４７６（植物油）、白砂糖'), 'e476(植物油),白砂糖');
+  assert.equal(A.normalizeText('猪 肉'), '猪 肉');
   assert.equal(A.normalizeText('جيلاتين الخنزير، E120'), 'جيلاتين الخنزير, e120');
   assert.equal(A.normalizeText('Żelatyna — wieprzowa'), 'zelatyna wieprzowa');
   assert.equal(A.normalizeText('Mono- und Diglyceride (pflanzlich)'), 'mono und diglyceride (pflanzlich)');
@@ -421,6 +423,56 @@ test('Bengali labels: pork, gelatin, E471, whey, E120, flavours, alcohol and mea
   assert.deepEqual(flagIds(A.analyzeIngredients('এনজাইম (মাইক্রোবিয়াল), লবণ')), []);
   assert.ok(flagIds(A.analyzeIngredients('লেসিথিন, লবণ')).includes('lecithin'));
   assert.deepEqual(flagIds(A.analyzeIngredients('লেসিথিন (সয়া), লবণ')), []);
+});
+
+test('Chinese labels: pork/lard, gelatin, E471, flavours, E120, whey and emulsifiers', () => {
+  const full = A.analyzeIngredients('配料：小麦粉、白砂糖、植物油、起酥油、猪油、明胶、食用香精、单，双甘油脂肪酸酯、胭脂虫红、乳清粉、食用盐。');
+  assert.equal(full.status, 'haram');
+  const ids = flagIds(full);
+  for (const id of ['pork', 'animal_fats', 'gelatin', 'flavorings', 'mono_diglycerides', 'carmine', 'whey']) {
+    assert.ok(ids.includes(id), 'expected ' + id + ' in ' + ids.join(', '));
+  }
+  // Single-character 猪 catches pork-derived ingredients such as 猪油 (lard).
+  assert.deepEqual(flagIds(A.analyzeIngredients('猪油、白砂糖')), ['pork']);
+  assert.equal(A.analyzeIngredients('豬肉、明膠、食用香精').status, 'haram');
+  assert.deepEqual(flagIds(A.analyzeIngredients('明胶（清真）、白砂糖')), []);
+  assert.deepEqual(flagIds(A.analyzeIngredients('起酥油（植物油）、白砂糖')), []);
+  assert.deepEqual(flagIds(A.analyzeIngredients('牛油果、白砂糖')), []);
+  assert.deepEqual(flagIds(A.analyzeIngredients('牛油、白砂糖')), ['animal_fats']);
+  // E470/E473–E477 names and full-width parentheses/characters.
+  assert.deepEqual(flagIds(A.analyzeIngredients('蔗糖脂肪酸酯、白砂糖')), ['fatty_acid_emulsifiers']);
+  assert.deepEqual(flagIds(A.analyzeIngredients('蔗糖脂肪酸酯（植物来源）、白砂糖')), []);
+  assert.deepEqual(flagIds(A.analyzeIngredients('Ｅ４７６（植物油）、白砂糖')), []);
+  assert.deepEqual(flagIds(A.analyzeIngredients('Ｅ４７６、白砂糖')), ['fatty_acid_emulsifiers']);
+  // Alcohol wording: rice wine is flagged, tartaric acid (酒石酸) is not.
+  assert.equal(A.analyzeIngredients('米酒、白砂糖').status, 'haram');
+  assert.deepEqual(flagIds(A.analyzeIngredients('米酒、白砂糖')), ['intoxicants']);
+  assert.equal(A.analyzeIngredients('酒石酸、白砂糖').status, 'likely_halal');
+  // Plant enzymes are not flagged; generic protease is.
+  assert.deepEqual(flagIds(A.analyzeIngredients('木瓜蛋白酶、白砂糖')), []);
+  assert.deepEqual(flagIds(A.analyzeIngredients('蛋白酶、白砂糖')), ['enzymes']);
+  // 甘油 inside glyceride names is not free glycerin (E422).
+  assert.deepEqual(flagIds(A.analyzeIngredients('单，双甘油脂肪酸酯、白砂糖')), ['mono_diglycerides']);
+  assert.deepEqual(flagIds(A.analyzeIngredients('聚甘油脂肪酸酯、白砂糖')), ['fatty_acid_emulsifiers']);
+  assert.deepEqual(flagIds(A.analyzeIngredients('甘油、白砂糖')), ['glycerin']);
+  assert.deepEqual(flagIds(A.analyzeIngredients('丙三醇、白砂糖')), ['glycerin']);
+});
+
+test('cheese, casein and caseinate are checked for their rennet source', () => {
+  assert.deepEqual(flagIds(A.analyzeIngredients('cheese, milk, salt')), ['rennet']);
+  assert.deepEqual(flagIds(A.analyzeIngredients('cheese (microbial rennet), milk, salt')), []);
+  assert.deepEqual(flagIds(A.analyzeIngredients('vegan cheese, water, salt')), []);
+  assert.deepEqual(flagIds(A.analyzeIngredients('cheese cultures, milk, salt')), []);
+  assert.deepEqual(flagIds(A.analyzeIngredients('sodium caseinate, water')), ['rennet']);
+  assert.ok(flagIds(A.analyzeIngredients('fromage, lait, sel')).includes('rennet'));
+  assert.ok(flagIds(A.analyzeIngredients('queso, leche, sal')).includes('rennet'));
+  assert.ok(flagIds(A.analyzeIngredients('Käse, Milch, Salz')).includes('rennet'));
+  assert.ok(flagIds(A.analyzeIngredients('奶酪、白砂糖')).includes('rennet'));
+  assert.deepEqual(flagIds(A.analyzeIngredients('奶酪（微生物凝乳酶）、白砂糖')), []);
+  assert.deepEqual(flagIds(A.analyzeIngredients('再制干酪（微生物凝乳酶）、白砂糖')), []);
+  assert.ok(flagIds(A.analyzeIngredients('পনির, চিনি')).includes('rennet'));
+  assert.ok(flagIds(A.analyzeIngredients('peynir, tuz')).includes('rennet'));
+  assert.ok(flagIds(A.analyzeIngredients('keju, gula')).includes('rennet'));
 });
 
 test('flags are ordered haram first and deduplicated per rule', () => {
